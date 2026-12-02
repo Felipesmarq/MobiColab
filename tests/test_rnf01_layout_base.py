@@ -32,11 +32,12 @@ def test_assets_estaticos_existem_no_repositorio():
     assert finders.find("js/htmx.min.js")
 
 
-def test_menu_tem_item_painel_sem_destino(html):
+def test_menu_tem_item_painel_com_destino(html, settings):
+    """O Painel começou sem destino; com o dashboard (RF06, #63) ele leva a PAINEL_URL."""
     menu = re.search(r"<nav[^>]*aria-label=\"Principal\".*?</nav>", html, re.S)
     assert menu, "menu principal precisa de <nav aria-label='Principal'>"
     assert "Painel" in menu.group(0)
-    assert 'aria-disabled="true"' in menu.group(0)
+    assert f'href="{settings.PAINEL_URL}"' in menu.group(0)
 
 
 def test_tem_link_de_pular_para_o_conteudo_e_landmark_main(html):
