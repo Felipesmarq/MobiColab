@@ -16,7 +16,7 @@ from relatos.regras import (
     UsuarioNaoAutenticado,
     confirmar_relato,
     registrar_relato,
-    status_linha,
+    status_linha_em_cache,
 )
 from transporte.models import Linha, Sentido
 
@@ -56,7 +56,7 @@ class StatusLinhaApi(APIView):
         linha = get_object_or_404(Linha, pk=pk, ativa=True)
         sentido = request.query_params.get("sentido", Sentido.IDA)
         try:
-            dimensoes = status_linha(linha, sentido)
+            dimensoes = status_linha_em_cache(linha, sentido)
         except RelatoInvalido as erro:
             return _resposta_erro_regra(erro)
         return Response({"linha": linha.pk, "sentido": sentido, "dimensoes": dimensoes})

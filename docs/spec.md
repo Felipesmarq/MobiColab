@@ -360,7 +360,7 @@ Um monólito Django com três apps de domínio, cada uma com sua parte da API RE
 
 Views e API são portas finas: toda decisão sobre relatos passa por `src/relatos/regras.py`, que é onde os testes de aceite se concentram.
 
-**Stack.** Python 3.12 · Django 5.2 LTS · Django REST Framework · PostgreSQL 16 · HTMX + Tailwind · pytest-django · ruff · uv · Docker Compose · GitHub Actions. Configuração por variáveis de ambiente (`django-environ`, `.env.example` no repositório). Trilha de dados: pandas, Jupyter, scikit-learn e Streamlit. Redis e PostGIS entram só na fase 2. O dashboard Streamlit roda como serviço à parte e lê só o schema ouro do mesmo PostgreSQL.
+**Stack.** Python 3.12 · Django 5.2 LTS · Django REST Framework · PostgreSQL 16 · HTMX + Tailwind · pytest-django · ruff · uv · Docker Compose · GitHub Actions. Configuração por variáveis de ambiente (`django-environ`, `.env.example` no repositório). Trilha de dados: pandas, Jupyter, scikit-learn e Streamlit. PostGIS fica para depois do MVP; o cache do status usa o cache do Django, com Redis opcional por configuração (ADR 0030). O dashboard Streamlit roda como serviço à parte e lê só o schema ouro do mesmo PostgreSQL.
 
 **Estrutura de pastas.**
 
@@ -452,7 +452,7 @@ A disciplina define só a entrega final, em 11/12/2026; os prazos intermediário
 | --- | --- | --- | --- | --- |
 | 0 — Fundação | 14/10 a 21/10 | Repositório, Docker Compose, CI com pytest, models e migrations da seção 7, Django Admin, fixture de desenvolvimento, `docs/decisoes/` | RD01 | `docker compose up` sobe e o CI passa |
 | 1 — Núcleo e dados mockados | 22/10 a 10/11 | RF01 a RF05 com testes de aceite; importação das linhas; gerador de mock calibrado; pipeline | RD02, RD03, RD04 | Testes de aceite dos RF01–RF05 passam; `manage.py pipeline` reconstrói prata e ouro |
-| 2 — Painel e confiança | 11/11 a 24/11 | RF06, RF07, dashboard Streamlit acoplado, cache do status em Redis, publicação | RD05, RD06, RD07 | Dashboard publicado com link no menu |
+| 2 — Painel e confiança | 11/11 a 24/11 | RF06, RF07, dashboard Streamlit acoplado, cache do status (ADR 0030), publicação | RD05, RD06, RD07 | Dashboard publicado com link no menu |
 | 3 — Validação e entrega | 25/11 a 08/12 | Testes de uso, storytelling, documentação | RD08, RD09, RD10, RD11 | Pitch e documentação final prontos |
 | Folga e entrega final | 09/12 a 11/12 | — | — | Entregue |
 
