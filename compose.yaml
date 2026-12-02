@@ -1,3 +1,20 @@
+# Sobe banco, site e painel: `make up` (ou `docker compose up --build`).
+x-app: &app
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    SECRET_KEY: ${SECRET_KEY:-inseguro-somente-desenvolvimento}
+    DEBUG: ${DEBUG:-True}
+    DATABASE_URL: postgres://${POSTGRES_USER:-mobicolab}:${POSTGRES_PASSWORD:-mobicolab}@db:5432/${POSTGRES_DB:-mobicolab}
+    PAINEL_URL: ${PAINEL_URL:-http://localhost:8501}
+    SITE_URL: ${SITE_URL:-http://localhost:8000}
+  volumes:
+    - .:/app
+
 services:
   db:
     image: postgres:16
@@ -16,22 +33,43 @@ services:
       retries: 10
 
   web:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-    env_file:
-      - path: .env
-        required: false
+    <<: *app
     environment:
       SECRET_KEY: ${SECRET_KEY:-inseguro-somente-desenvolvimento}
       DEBUG: ${DEBUG:-True}
       DATABASE_URL: postgres://${POSTGRES_USER:-mobicolab}:${POSTGRES_PASSWORD:-mobicolab}@db:5432/${POSTGRES_DB:-mobicolab}
+      PAINEL_URL: ${PAINEL_URL:-http://localhost:8501}
+      SITE_URL: ${SITE_URL:-http://localhost:8000}
+      # O entrypoint prepara linhas, mock e ouro antes de subir (docker/entrypoint.sh).
+      PREPARAR_DEMO: ${PREPARAR_DEMO:-1}
     ports:
       - "8000:8000"
-    volumes:
-      - .:/app
     depends_on:
       db:
+        condition: service_healthy
+    # Saudável só depois das migrations e dos dados de demonstração.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/saude/')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 300s
+
+  # Dashboard Streamlit (RF06, RD05): lê só a camada ouro do mesmo PostgreSQL.
+  painel:
+    <<: *app
+    entrypoint: []
+    command:
+      - streamlit
+      - run
+      - dados/dashboard/app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true
+    ports:
+      - "8501:8501"
+    depends_on:
+      web:
         condition: service_healthy
 
 volumes:

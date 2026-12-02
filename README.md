@@ -20,41 +20,53 @@ Os arquivos soltos na raiz (`manage.py`, `compose.yaml`, `pyproject.toml`, `uv.l
 
 ## Como rodar
 
-Pré-requisito: [Docker](https://docs.docker.com/engine/install/) com o plugin Compose.
+Pré-requisito: [Docker](https://docs.docker.com/engine/install/) com o plugin Compose. Um comando sobe tudo:
 
 ```bash
-cp .env.example .env
-docker compose up
+docker compose up --build
 ```
 
-O site sobe em <http://localhost:8000> e o Admin em <http://localhost:8000/admin/>. Em outro terminal:
+Na primeira vez leva cerca de dois minutos: o Compose sobe o banco, aplica as migrations, carrega as linhas de desenvolvimento, gera 28 dias de dados mockados até hoje e roda o pipeline. Depois disso, subir de novo é rápido (só a camada ouro é atualizada).
+
+| O quê | Endereço |
+| --- | --- |
+| Site | <http://localhost:8000> |
+| Admin (moderação na fila de revisão de Relatos) | <http://localhost:8000/admin/> |
+| Painel de dados (também pelo item "Painel" do menu) | <http://localhost:8501> |
+
+Para entrar no Admin, crie um usuário em outro terminal:
 
 ```bash
 docker compose exec web python manage.py createsuperuser
-docker compose exec web python manage.py loaddata linhas_dev
 ```
 
-### Importar linhas, paradas e itinerários
+Gerar de novo os dados mockados até hoje: `docker compose exec web python manage.py preparar_demo --forcar`. Para subir sem os dados de demonstração: `PREPARAR_DEMO=0 docker compose up`.
 
-O importador lê um arquivo ZIP de GTFS estático (`routes.txt`, `stops.txt`,
-`trips.txt` e `stop_times.txt`) e pode ser executado novamente para atualizar
-os registros identificados pelos IDs do feed:
+### Atalhos com `make` (opcional)
+
+Quem tiver o `make` (no Ubuntu: `sudo apt install make`) pode usar os atalhos do `Makefile`. `make` sozinho lista todos:
+
+| Comando | O que faz |
+| --- | --- |
+| `make up` | Sobe tudo no Docker em segundo plano, com os dados de demonstração |
+| `make admin` | Cria um usuário administrador |
+| `make dados` | Gera de novo os dados mockados até hoje |
+| `make logs` / `make down` | Acompanha os logs / para tudo |
+| `make dev` | Sobe site e painel **sem Docker**, com SQLite local (precisa do [uv](https://docs.astral.sh/uv/)) |
+
+### Importar as linhas reais (GTFS do Grande Recife)
+
+O GTFS oficial é validado no [ADR 0029](docs/decisoes/0029-gtfs-oficial-do-grande-recife.md). Baixe `https://www.granderecife.pe.gov.br/gtfs/gtfs.zip` para `dados/externos/gtfs/grande-recife.zip` e rode:
 
 ```bash
-docker compose exec web python manage.py importar_gtfs /app/dados/externos/feed.zip
+docker compose exec web python manage.py importar_gtfs dados/externos/gtfs/grande-recife.zip
 ```
 
-Coloque o arquivo ZIP em `dados/externos/feed.zip` antes de executar o comando.
+Os dados mockados continuam nas 5 linhas de desenvolvimento.
 
-### Sem Docker (opcional)
+### Sem Docker
 
-Com [uv](https://docs.astral.sh/uv/) instalado e um PostgreSQL 16 acessível (ajuste `DATABASE_URL` no `.env`):
-
-```bash
-uv sync
-uv run python manage.py migrate
-uv run python manage.py runserver
-```
+Com [uv](https://docs.astral.sh/uv/) instalado, `make dev` faz tudo com um banco SQLite em `dados/externos/` (fora do git). Sem o `make`, os passos são os do alvo `dev` no `Makefile`.
 
 ## Estilos (Tailwind)
 

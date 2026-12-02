@@ -54,6 +54,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "config.contexto.painel",
             ],
         },
     },
@@ -98,6 +99,11 @@ RELATO_PESO_CONTESTACAO = env.float("RELATO_PESO_CONTESTACAO", default=0.5)  # R
 RELATO_VALIDADE_MIN = env.int("RELATO_VALIDADE_MIN", default=45)  # RN04
 RELATO_INTERVALO_MIN = env.int("RELATO_INTERVALO_MIN", default=10)  # RN05
 STATUS_CACHE_SEGUNDOS = env.int("STATUS_CACHE_SEGUNDOS", default=30)  # ADR 0030
+
+# Endereço do dashboard Streamlit, para o item "Painel" do menu (RF06).
+PAINEL_URL = env.str("PAINEL_URL", default="http://localhost:8501")
+# Endereço do site, para o botão "Voltar" do dashboard.
+SITE_URL = env.str("SITE_URL", default="http://localhost:8000")
 # "A definir" na spec: valores provisórios só para o código ter um padrão.
 PESO_MINIMO = env.float("PESO_MINIMO", default=0.5)  # RN03
 LIMIAR_CONTESTACAO = env.int("LIMIAR_CONTESTACAO", default=3)  # RF07

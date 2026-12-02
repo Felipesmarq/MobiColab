@@ -24,6 +24,8 @@ django.setup()
 
 import altair as alt  # noqa: E402
 import streamlit as st  # noqa: E402
+from django.conf import settings  # noqa: E402
+from django.utils.html import escape  # noqa: E402
 
 from dados.dashboard import calculos  # noqa: E402
 from dados.dashboard.dados import carregar  # noqa: E402
@@ -47,6 +49,13 @@ def porcentagem(valor):
 
 por_hora = dados()
 
+# Volta para o site na mesma aba (st.link_button abriria outra aba).
+st.markdown(
+    f'<a href="{escape(settings.SITE_URL)}" target="_self" style="display:inline-block;'
+    "padding:0.45rem 0.9rem;border:1px solid #1e3a8a;border-radius:0.375rem;"
+    'color:#1e3a8a;font-weight:600;text-decoration:none">← Voltar para o MobiColab</a>',
+    unsafe_allow_html=True,
+)
 st.title("Como está o transporte do Recife")
 if por_hora.empty:
     st.warning("A camada ouro está vazia. Rode `gerar_mock` e `pipeline` e recarregue a página.")
