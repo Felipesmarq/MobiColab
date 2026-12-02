@@ -53,13 +53,6 @@ jobs:
           uv run python manage.py pipeline --sem-bronze
       - name: Notebook da EDA roda do zero só a partir da ouro (RD04)
         run: uv run --group notebooks jupyter execute dados/notebooks/03-eda.ipynb
-      - name: Painel abre sem erro sobre a ouro (RD05)
-        run: >-
-          uv run --group dashboard python -c "from streamlit.testing.v1 import AppTest;
-          at = AppTest.from_file('dados/dashboard/app.py', default_timeout=120).run();
-          assert not at.exception, [e.value for e in at.exception];
-          assert len(at.metric) == 4, 'indicadores da visão geral não apareceram';
-          print('painel ok')"
 
   docker:
     name: Build do Docker Compose

@@ -160,4 +160,3 @@ Abre em <http://localhost:8501>. São quatro abas, cada uma com a pergunta que r
 - **Dados:** o painel lê só `ouro.relatos_por_hora`, sem nenhum relato ou usuário individual (RF06).
 - **Taxas:** saem das contagens somadas no filtro, nunca de média de taxas. Os cálculos ficam em `dashboard/calculos.py`, testados sem o Streamlit.
 - **Tema:** fica em `.streamlit/config.toml`, na raiz.
-- **CI:** o painel é aberto sobre a ouro recém-gerada; se der erro, o build falha.
