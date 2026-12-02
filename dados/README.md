@@ -7,6 +7,7 @@ Tudo o que a equipe de CC produz em código: gerador de dados mockados, pipeline
 | [`mock/`](mock/) | `config.yaml` com os parâmetros do gerador, cada um com a fonte que o justifica | RD02 |
 | `externos/` | Arquivos de fontes externas (ex.: temperatura) lidos pela camada bronze. Não vão para o git | RD02, RD03 |
 | [`pipeline/`](pipeline/) | Pipeline bronze → prata → ouro e o dicionário de dados (`esquemas.py`) | RD03 |
+| [`dashboard/`](dashboard/) | Painel Streamlit sobre a camada ouro | RD05, RF06 |
 | [`notebooks/`](notebooks/) | `03-eda.ipynb`: análise exploratória sobre a camada ouro | RD04 |
 | `management/commands/` | Comandos do `manage.py` da trilha (`gerar_mock`, `pipeline`) | RD02, RD03 |
 
@@ -137,3 +138,25 @@ uv run --group notebooks --with jupyterlab jupyter lab                          
 ```
 
 O notebook lê **só a camada ouro**, pela função `ler_ouro`, e o CI o executa do zero a cada PR. Os textos de interpretação se referem à execução registrada (28 dias de mock, de 05/10 a 01/11/2026); antes de commitar outra execução, revise os textos.
+
+## Painel (Streamlit)
+
+Com a ouro gerada (`gerar_mock` e `pipeline`), na raiz do repositório:
+
+```bash
+uv run --group dashboard streamlit run dados/dashboard/app.py
+```
+
+Abre em <http://localhost:8501>. São quatro abas, cada uma com a pergunta que responde no título:
+
+| Aba | Pergunta | Visualização |
+| --- | --- | --- |
+| Visão geral | Como está o sistema no período escolhido? | Indicadores e relatos por dia |
+| Lotação | Em que linhas e horários a lotação é pior? (H1) | Mapa de calor linha × hora |
+| Climatização | Onde o ar falha e quando o calor pesa? (H2, H3) | Ranking de falha com IC de 95% e dispersão temperatura × "quente" |
+| Acessibilidade | Quando a vaga PCD está ocupada? (H4) | Barras por faixa horária, com a taxa de lotado |
+
+- **Filtros:** modal, linha, período e faixa horária, na barra lateral, valem para todas as abas.
+- **Dados:** o painel lê só `ouro.relatos_por_hora`, sem nenhum relato ou usuário individual (RF06).
+- **Taxas:** saem das contagens somadas no filtro, nunca de média de taxas. Os cálculos ficam em `dashboard/calculos.py`, testados sem o Streamlit.
+- **Tema:** fica em `.streamlit/config.toml`, na raiz.

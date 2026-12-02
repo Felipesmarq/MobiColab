@@ -1,0 +1,143 @@
+"""RD05 — cálculos do dashboard (issue #60).
+
+O painel só lê a camada ouro e toda taxa sai de contagens somadas, nunca de
+média de taxas (README da trilha de dados).
+"""
+
+from datetime import date
+
+import pandas as pd
+import pytest
+from django.core.management import call_command
+from django.utils import timezone
+
+from dados.dashboard import calculos
+from dados.dashboard.dados import carregar
+from dados.mock.config import carregar_config
+from dados.mock.gerador import gerar
+from dados.pipeline import bronze, ouro, prata
+
+
+def _celula(**campos):
+    padrao = {
+        "data": date(2026, 10, 1),
+        "hora": 7,
+        "faixa_horaria": "pico_manha",
+        "linha_codigo": "060",
+        "modal": "onibus",
+        "sentido": "ida",
+        "origem": "mock",
+        "temperatura_c": 28.0,
+        "n_relatos": 10,
+        "n_lotado": 5,
+        "n_ar_funcionando": 0,
+        "n_ar_nao_funcionando": 0,
+        "n_quente": 0,
+        "n_frio": 0,
+        "n_agradavel": 0,
+        "n_vaga_disponivel": 0,
+        "n_vaga_ocupada": 0,
+    }
+    return {**padrao, **campos}
+
+
+@pytest.fixture
+def por_hora():
+    return pd.DataFrame(
+        [
+            _celula(n_relatos=10, n_lotado=9),
+            _celula(n_relatos=90, n_lotado=9, hora=12, faixa_horaria="entre_picos"),
+            _celula(linha_codigo="SUL", modal="metro", n_relatos=4, n_lotado=4),
+            _celula(data=date(2026, 10, 2), n_relatos=2, n_lotado=0),
+        ]
+    )
+
+
+def test_filtros_combinam_modal_linha_periodo_e_faixa(por_hora):
+    assert len(calculos.filtrar(por_hora, modais=["metro"])) == 1
+    assert len(calculos.filtrar(por_hora, linhas=["060"])) == 3
+    assert len(calculos.filtrar(por_hora, periodo=(date(2026, 10, 2), date(2026, 10, 2)))) == 1
+    assert len(calculos.filtrar(por_hora, faixas=["entre_picos"], linhas=["060"])) == 1
+    assert len(calculos.filtrar(por_hora)) == 4  # sem filtro, tudo
+
+
+def test_taxa_vem_da_soma_das_contagens_e_nao_da_media(por_hora):
+    linha = calculos.lotacao_linha_hora(calculos.filtrar(por_hora, linhas=["060"]))
+    sete = linha[linha["hora"] == 7].iloc[0]
+    assert sete["n_relatos"] == 12
+    assert sete["taxa_lotado"] == pytest.approx(9 / 12)  # média das taxas daria (0,9 + 0) / 2
+
+
+def test_indicadores(por_hora):
+    resumo = calculos.indicadores(por_hora)
+    assert resumo["relatos"] == 106
+    assert resumo["linhas"] == 2
+    assert resumo["taxa_lotado"] == pytest.approx(22 / 106)
+    assert resumo["so_mock"]
+
+
+def test_falha_do_ar_exige_minimo_e_traz_intervalo():
+    df = pd.DataFrame(
+        [
+            _celula(linha_codigo="A", n_ar_nao_funcionando=20, n_ar_funcionando=20),
+            _celula(linha_codigo="B", n_ar_nao_funcionando=2, n_ar_funcionando=3),
+        ]
+    )
+    ranking = calculos.falha_do_ar(df, minimo=30)
+    assert ranking["linha_codigo"].tolist() == ["A"]  # B tem só 5 informados
+    a = ranking.iloc[0]
+    assert a["taxa"] == pytest.approx(0.5)
+    assert a["ic_baixo"] < 0.5 < a["ic_alto"]
+
+
+def test_quente_por_hora_cruza_com_a_temperatura():
+    df = pd.DataFrame(
+        [
+            _celula(hora=10, temperatura_c=25.0, n_quente=2, n_agradavel=8),
+            _celula(hora=11, temperatura_c=30.0, n_quente=8, n_agradavel=2),
+            _celula(hora=12, temperatura_c=31.0, n_quente=1, n_agradavel=0),  # poucos relatos
+        ]
+    )
+    pontos = calculos.quente_por_hora(df, minimo=5)
+    assert pontos["temperatura_c"].tolist() == [25.0, 30.0]
+    assert pontos["taxa_quente"].tolist() == [0.2, 0.8]
+
+
+def test_vaga_por_faixa_traz_a_lotacao_junto():
+    df = pd.DataFrame(
+        [
+            _celula(n_vaga_ocupada=3, n_vaga_disponivel=1, n_relatos=10, n_lotado=6),
+            _celula(faixa_horaria="madrugada", hora=2, n_vaga_ocupada=0, n_vaga_disponivel=2),
+        ]
+    )
+    faixas = calculos.vaga_por_faixa(df).set_index("faixa_horaria")
+    assert faixas.loc["pico_manha", "taxa_ocupada"] == pytest.approx(0.75)
+    assert faixas.loc["pico_manha", "taxa_lotado"] == pytest.approx(0.6)
+    assert faixas.index.tolist() == ["madrugada", "pico_manha"]  # ordem do dia
+
+
+def test_sem_dados_nao_quebra():
+    vazio = pd.DataFrame(columns=list(_celula().keys()))
+    assert calculos.lotacao_linha_hora(vazio).empty
+    assert calculos.falha_do_ar(vazio).empty
+    assert calculos.quente_por_hora(vazio).empty
+    assert calculos.indicadores(vazio)["relatos"] == 0
+
+
+@pytest.mark.django_db
+def test_carrega_so_da_camada_ouro(tmp_path):
+    call_command("loaddata", "linhas_dev", verbosity=0)
+    (tmp_path / "temperatura").mkdir()
+    config = carregar_config()
+    config.valores["periodo.dias"] = 1
+    config.valores["usuarios.quantidade"] = 20
+    gerar(config, fim=date(2026, 10, 1), pasta_temperatura=tmp_path / "temperatura")
+    bronze.executar(tmp_path, agora=timezone.now())
+    prata.executar()
+    ouro.executar()
+
+    por_hora = carregar()
+    assert len(por_hora) > 0
+    assert {"linha_codigo", "modal", "faixa_horaria", "n_lotado"} <= set(por_hora.columns)
+    assert not {"usuario_id", "id", "email"} & set(por_hora.columns)
+    assert por_hora["n_relatos"].dtype.kind == "i"  # tipos do NumPy, prontos para o Altair
