@@ -153,6 +153,28 @@ def confirmar_relato(usuario, relato: Relato, ainda_vale: bool) -> Confirmacao:
         return confirmacao
 
 
+def remover_relato(relato: Relato, moderador, motivo: str) -> Relato:
+    """Remove um relato por moderação (RF07, RN07): soft delete com quando, quem e por quê.
+
+    O relato continua no banco e no histórico; sai do status (RN03) e da análise.
+
+    Raises:
+        RelatoInvalido: motivo vazio ou relato já removido (o registro original fica).
+    """
+    motivo = (motivo or "").strip()
+    if not motivo:
+        raise RelatoInvalido({"motivo_remocao": ["Informe o motivo da remoção."]})
+    with transaction.atomic():
+        alvo = Relato.objects.select_for_update().get(pk=relato.pk)
+        if alvo.removido_em is not None:
+            raise RelatoInvalido({"relato": ["Este relato já foi removido."]})
+        alvo.removido_em = timezone.now()
+        alvo.removido_por = moderador
+        alvo.motivo_remocao = motivo[: Relato._meta.get_field("motivo_remocao").max_length]
+        alvo.save(update_fields=["removido_em", "removido_por", "motivo_remocao"])
+    return alvo
+
+
 def status_linha(linha, sentido: str, agora: datetime | None = None) -> dict:
     """Calcula valores predominantes, contagem e idade por dimensão (RF04, RN02–RN04)."""
     erros = {}
