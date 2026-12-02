@@ -6,3 +6,7 @@ primaryColor = "#1e3a8a"
 
 [browser]
 gatherUsageStats = false
+
+[client]
+# Esconde o botão "Deploy" e o menu de desenvolvedor do Streamlit.
+toolbarMode = "minimal"

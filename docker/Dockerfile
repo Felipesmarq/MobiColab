@@ -13,7 +13,8 @@ WORKDIR /app
 
 # Dependências primeiro, para aproveitar o cache das camadas.
 COPY pyproject.toml uv.lock .python-version ./
-RUN uv sync --frozen --no-install-project
+# Grupo `dashboard`: a mesma imagem serve o site e o painel Streamlit (compose.yaml).
+RUN uv sync --frozen --no-install-project --group dashboard
 
 COPY . .
 
