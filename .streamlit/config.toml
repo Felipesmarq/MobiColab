@@ -1,0 +1,8 @@
+# Configuração do painel (dados/dashboard/). O Streamlit procura este arquivo na
+# pasta de onde é executado, por isso ele fica na raiz (ADR 0024).
+[theme]
+base = "light"
+primaryColor = "#1e3a8a"
+
+[browser]
+gatherUsageStats = false
