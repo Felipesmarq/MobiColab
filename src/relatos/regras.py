@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Prefetch
@@ -108,6 +109,7 @@ def _gravar_e_substituir(
         substituido_por__isnull=True,
         removido_em__isnull=True,
     ).exclude(pk=relato.pk).update(substituido_por=relato)
+    _apagar_status_em_cache(linha.pk, sentido)
     return relato
 
 
@@ -150,6 +152,7 @@ def confirmar_relato(usuario, relato: Relato, ainda_vale: bool) -> Confirmacao:
         )
         if not criada:
             raise RelatoInvalido({"relato": ["Você já confirmou ou contestou este relato."]})
+        _apagar_status_em_cache(alvo.linha_id, alvo.sentido)
         return confirmacao
 
 
@@ -172,7 +175,33 @@ def remover_relato(relato: Relato, moderador, motivo: str) -> Relato:
         alvo.removido_por = moderador
         alvo.motivo_remocao = motivo[: Relato._meta.get_field("motivo_remocao").max_length]
         alvo.save(update_fields=["removido_em", "removido_por", "motivo_remocao"])
+        _apagar_status_em_cache(alvo.linha_id, alvo.sentido)
     return alvo
+
+
+def status_linha_em_cache(linha, sentido: str) -> dict:
+    """`status_linha` servido do cache por até `STATUS_CACHE_SEGUNDOS` (ADR 0030).
+
+    O cache de uma linha e sentido é apagado quando chega relato, voto ou remoção
+    nela; o prazo curto cobre o que muda só com o tempo (decaimento do peso, RN02,
+    e a janela de validade, RN04).
+    """
+    chave = _chave_status(linha.pk, sentido)
+    status = cache.get(chave)
+    if status is None:
+        status = status_linha(linha, sentido)
+        cache.set(chave, status, timeout=settings.STATUS_CACHE_SEGUNDOS)
+    return status
+
+
+def _chave_status(linha_id, sentido: str) -> str:
+    return f"status-linha:{linha_id}:{sentido}"
+
+
+def _apagar_status_em_cache(linha_id, sentido: str) -> None:
+    """Apaga o status em cache só depois do commit: antes, outra requisição o recriaria
+    a partir do banco ainda sem a mudança."""
+    transaction.on_commit(lambda: cache.delete(_chave_status(linha_id, sentido)))
 
 
 def status_linha(linha, sentido: str, agora: datetime | None = None) -> dict:

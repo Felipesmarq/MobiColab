@@ -63,6 +63,10 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 DATABASES = {"default": env.db("DATABASE_URL")}
 
+# Cache do status da linha (ADR 0030). Padrão: memória do processo; para Redis,
+# CACHE_URL=redis://host:6379/1 (sem mudar código).
+CACHES = {"default": env.cache("CACHE_URL", default="locmemcache://")}
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "contas.Usuario"
@@ -93,6 +97,7 @@ RELATO_PESO_CONFIRMACAO = env.float("RELATO_PESO_CONFIRMACAO", default=0.5)  # R
 RELATO_PESO_CONTESTACAO = env.float("RELATO_PESO_CONTESTACAO", default=0.5)  # RN02
 RELATO_VALIDADE_MIN = env.int("RELATO_VALIDADE_MIN", default=45)  # RN04
 RELATO_INTERVALO_MIN = env.int("RELATO_INTERVALO_MIN", default=10)  # RN05
+STATUS_CACHE_SEGUNDOS = env.int("STATUS_CACHE_SEGUNDOS", default=30)  # ADR 0030
 # "A definir" na spec: valores provisórios só para o código ter um padrão.
 PESO_MINIMO = env.float("PESO_MINIMO", default=0.5)  # RN03
 LIMIAR_CONTESTACAO = env.int("LIMIAR_CONTESTACAO", default=3)  # RF07

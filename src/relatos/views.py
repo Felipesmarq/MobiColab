@@ -25,7 +25,7 @@ from relatos.regras import (
     UsuarioNaoAutenticado,
     confirmar_relato,
     registrar_relato,
-    status_linha,
+    status_linha_em_cache,
 )
 from transporte.models import Linha, Sentido
 
@@ -43,7 +43,7 @@ def status_da_linha(request, pk):
     _adicionar_linha_recente(request, linha)
 
     agora = timezone.now()
-    status = status_linha(linha, sentido, agora)
+    status = status_linha_em_cache(linha, sentido)
     relatos = (
         Relato.objects.filter(
             linha=linha,

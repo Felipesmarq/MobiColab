@@ -33,6 +33,7 @@ Cada arquivo registra uma decisão: contexto, decisão, alternativas e consequê
 | 0027 | [Tailwind CLI standalone e HTMX locais](0027-tailwind-cli-standalone-e-htmx.md) | aceita |
 | 0028 | [Concorrência e erros do `registrar_relato`](0028-concorrencia-e-erros-do-registrar-relato.md) | aceita |
 | 0029 | [GTFS oficial do Grande Recife como fonte de linhas e paradas](0029-gtfs-oficial-do-grande-recife.md) | aceita |
+| 0030 | [Cache do status com o cache do Django, sem Redis no MVP](0030-cache-do-status-sem-redis.md) | aceita |
 
 ## Modelo
 
