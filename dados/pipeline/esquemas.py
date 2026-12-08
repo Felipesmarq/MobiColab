@@ -321,6 +321,27 @@ _CONTAGENS_DIMENSOES = (
     _c("n_contestacoes", "inteiro", "Contestações recebidas por esses relatos"),
 )
 
+# Cruzamentos pedidos pela EDA (RD04, issue #66): a H3 separa o "quente" pelo estado
+# do ar e a H4 cruza a vaga PCD com a lotação. Nome da coluna → condições (coluna da
+# prata, valor) que o relato precisa cumprir juntas.
+_AR = {"funcionando": "ar_funcionando", "nao_funcionando": "ar_nao_funcionando", "sem_ar": "sem_ar"}
+CRUZAMENTOS = {
+    **{
+        f"n_{conforto}_{sufixo}": (("conforto_termico", conforto), ("ar_condicionado", ar))
+        for conforto in ("frio", "agradavel", "quente")
+        for ar, sufixo in _AR.items()
+    },
+    **{
+        f"n_vaga_{vaga}_{lotacao}": (("vaga_pcd", vaga), ("lotacao", lotacao))
+        for vaga in ("disponivel", "ocupada")
+        for lotacao in ("vazio", "moderado", "lotado")
+    },
+}
+_CONTAGENS_CRUZADAS = tuple(
+    _c(nome, "inteiro", " e ".join(f"{coluna} = {valor}" for coluna, valor in condicoes))
+    for nome, condicoes in CRUZAMENTOS.items()
+)
+
 OURO_RELATOS_POR_HORA = Tabela(
     "ouro",
     "relatos_por_hora",
@@ -342,6 +363,7 @@ OURO_RELATOS_POR_HORA = Tabela(
         _c("origem", "texto", "mock ou real"),
     )
     + _CONTAGENS_DIMENSOES
+    + _CONTAGENS_CRUZADAS
     + (
         _c("temperatura_c", "real", "Temperatura externa na hora (vazia se ausente)"),
         _c("temperatura_fonte", "texto", "inmet, mock, interpolada ou ausente"),

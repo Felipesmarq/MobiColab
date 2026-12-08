@@ -97,7 +97,7 @@ Fonte única do painel e dos notebooks (RF06, RD04). **Só agregados:** nenhuma 
 
 | Tabela | Grão | Para quê |
 | --- | --- | --- |
-| `ouro.relatos_por_hora` | dia × hora × linha × sentido × origem | Base de todos os gráficos e filtros (modal, linha, período, faixa horária). Contagens de cada valor de cada dimensão, votos e a temperatura da hora |
+| `ouro.relatos_por_hora` | dia × hora × linha × sentido × origem | Base de todos os gráficos e filtros (modal, linha, período, faixa horária). Contagens de cada valor de cada dimensão, os cruzamentos conforto × ar (H3) e vaga × lotação (H4), votos e a temperatura da hora |
 | `ouro.taxas_por_linha` | linha × faixa horária × origem | Taxas das hipóteses: lotado (H1), ar não funcionando (H2), quente (H3) e vaga ocupada (H4) |
 | `ouro.qualidade_diaria` | dia × origem | Volume, remoções, substituições, votos, usuários ativos e cobertura de temperatura (página "Qualidade dos dados") |
 
