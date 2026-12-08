@@ -16,6 +16,7 @@ from dados.dashboard.dados import carregar
 from dados.mock.config import carregar_config
 from dados.mock.gerador import gerar
 from dados.pipeline import bronze, ouro, prata
+from dados.pipeline.esquemas import CRUZAMENTOS
 
 
 def _celula(**campos):
@@ -37,6 +38,7 @@ def _celula(**campos):
         "n_agradavel": 0,
         "n_vaga_disponivel": 0,
         "n_vaga_ocupada": 0,
+        **{coluna: 0 for coluna in CRUZAMENTOS},
     }
     return {**padrao, **campos}
 
@@ -114,6 +116,54 @@ def test_vaga_por_faixa_traz_a_lotacao_junto():
     assert faixas.loc["pico_manha", "taxa_ocupada"] == pytest.approx(0.75)
     assert faixas.loc["pico_manha", "taxa_lotado"] == pytest.approx(0.6)
     assert faixas.index.tolist() == ["madrugada", "pico_manha"]  # ordem do dia
+
+
+def test_quente_por_temperatura_e_ar_separa_com_e_sem_ar():
+    df = pd.DataFrame(
+        [
+            _celula(temperatura_c=29.6, n_quente_sem_ar=8, n_agradavel_sem_ar=2),
+            _celula(hora=8, temperatura_c=30.2, n_quente_sem_ar=1, n_agradavel_sem_ar=1),
+            _celula(temperatura_c=29.8, n_quente_ar_funcionando=1, n_agradavel_ar_funcionando=9),
+            _celula(temperatura_c=24.0, n_quente_sem_ar=1, n_agradavel_sem_ar=1),  # poucos
+        ]
+    )
+    pontos = calculos.quente_por_temperatura_e_ar(df, minimo=5).set_index("grupo")
+    assert pontos.loc["Sem ar", "temperatura"] == 30
+    assert pontos.loc["Sem ar", "taxa_quente"] == pytest.approx(9 / 12)
+    assert pontos.loc["Ar funcionando", "taxa_quente"] == pytest.approx(0.1)
+    assert len(pontos) == 2  # a faixa de 24 °C tem menos que o mínimo
+
+
+def test_vaga_por_lotacao():
+    df = pd.DataFrame(
+        [
+            _celula(n_vaga_ocupada_lotado=7, n_vaga_disponivel_lotado=3),
+            _celula(n_vaga_ocupada_vazio=1, n_vaga_disponivel_vazio=9),
+        ]
+    )
+    vaga = calculos.vaga_por_lotacao(df).set_index("lotacao")
+    assert vaga.loc["lotado", "taxa_ocupada"] == pytest.approx(0.7)
+    assert vaga.loc["vazio", "taxa_ocupada"] == pytest.approx(0.1)
+    assert pd.isna(vaga.loc["moderado", "taxa_ocupada"])
+    assert vaga.index.tolist() == ["vazio", "moderado", "lotado"]
+
+
+def test_qualidade_no_periodo():
+    qualidade = pd.DataFrame(
+        {
+            "data": [date(2026, 10, 1), date(2026, 10, 2)],
+            "n_relatos_total": [100, 50],
+            "n_validos": [90, 45],
+            "n_removidos": [4, 1],
+            "n_substituidos": [6, 4],
+            "n_confirmacoes": [30, 10],
+            "n_contestacoes": [10, 10],
+        }
+    )
+    resumo = calculos.qualidade_no_periodo(qualidade, (date(2026, 10, 1), date(2026, 10, 1)))
+    assert resumo["relatos"] == 100
+    assert resumo["taxa_removidos"] == pytest.approx(0.04)
+    assert resumo["taxa_contestacao"] == pytest.approx(0.25)
 
 
 def test_sem_dados_nao_quebra():

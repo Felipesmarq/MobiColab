@@ -28,7 +28,7 @@ from django.conf import settings  # noqa: E402
 from django.utils.html import escape  # noqa: E402
 
 from dados.dashboard import calculos  # noqa: E402
-from dados.dashboard.dados import carregar  # noqa: E402
+from dados.dashboard.dados import carregar, carregar_qualidade  # noqa: E402
 
 DESTAQUE = "#1e3a8a"  # azul do app
 CINZA = "#94a3b8"
@@ -41,6 +41,11 @@ st.set_page_config(
 @st.cache_data(ttl=600, show_spinner="Carregando a camada ouro…")
 def dados():
     return carregar()
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def dados_qualidade():
+    return carregar_qualidade()
 
 
 def porcentagem(valor):
@@ -98,8 +103,8 @@ if not resumo["relatos"]:
     st.info("Nenhum relato com esses filtros. Amplie o período ou tire algum filtro.")
     st.stop()
 
-visao, lotacao, clima, acessibilidade = st.tabs(
-    ["Visão geral", "Lotação", "Climatização", "Acessibilidade"]
+visao, lotacao, clima, acessibilidade, qualidade = st.tabs(
+    ["Visão geral", "Lotação", "Climatização", "Acessibilidade", "Qualidade dos dados"]
 )
 
 # ---------- Visão geral ----------
@@ -192,36 +197,47 @@ with clima:
             "quem está com o ar quebrado relata mais. O traço é o intervalo de confiança de 95%."
         )
 
-    calor = calculos.quente_por_hora(filtrado)
+    calor = calculos.quente_por_temperatura_e_ar(filtrado)
     with direita:
-        st.markdown("**Relatos de 'quente' × temperatura externa**")
+        st.markdown("**Relatos de 'quente' por temperatura, com e sem ar**")
         if calor.empty:
-            st.info("Poucas horas com relatos de conforto térmico nesse filtro.")
+            st.info("Poucos relatos de conforto com o ar informado nesse filtro.")
         else:
-            pontos = (
+            st.altair_chart(
                 alt.Chart(calor)
-                .mark_circle(color=CINZA, opacity=0.6, size=40)
+                .mark_line(point=True, strokeWidth=3)
                 .encode(
                     x=alt.X(
-                        "temperatura_c:Q", title="temperatura (°C)", scale=alt.Scale(zero=False)
+                        "temperatura:Q",
+                        title="temperatura externa (°C)",
+                        scale=alt.Scale(zero=False),
                     ),
-                    y=alt.Y("taxa_quente:Q", title="% 'quente'", axis=alt.Axis(format="%")),
+                    y=alt.Y(
+                        "taxa_quente:Q",
+                        title="% 'quente'",
+                        scale=alt.Scale(domain=[0, 1]),
+                        axis=alt.Axis(format="%"),
+                    ),
+                    color=alt.Color(
+                        "grupo:N",
+                        title=None,
+                        scale=alt.Scale(domain=list(calculos.GRUPOS_AR), range=[DESTAQUE, CINZA]),
+                        legend=alt.Legend(orient="top"),
+                    ),
                     tooltip=[
-                        alt.Tooltip("data:T", format="%d/%m"),
-                        "hora:O",
-                        alt.Tooltip("temperatura_c:Q", title="°C"),
+                        "grupo:N",
+                        alt.Tooltip("temperatura:Q", title="°C"),
                         alt.Tooltip("taxa_quente:Q", title="quente", format=".0%"),
                         alt.Tooltip("informado:Q", title="relatos"),
                     ],
                 )
+                .properties(height=300),
+                width="stretch",
             )
-            tendencia = pontos.transform_regression("temperatura_c", "taxa_quente").mark_line(
-                color=DESTAQUE, size=3
-            )
-            st.altair_chart((pontos + tendencia).properties(height=300), width="stretch")
         st.caption(
-            f"Cada ponto é uma hora com ao menos {calculos.MINIMO_CONFORTO} relatos de conforto "
-            "térmico; a linha é a tendência."
+            "Sem ar, o calor de fora vira desconforto dentro do veículo; com o ar funcionando, "
+            f"quase não. Cada ponto junta os relatos daquele grau (mínimo de "
+            f"{calculos.MINIMO_CONFORTO})."
         )
 
 # ---------- Acessibilidade (H4) ----------
@@ -267,8 +283,88 @@ with acessibilidade:
         "Linha tracejada: relatos de 'lotado' na mesma faixa."
     )
 
+    st.markdown("**Vaga ocupada por nível de lotação**")
+    por_lotacao = calculos.vaga_por_lotacao(filtrado)
+    base = alt.Chart(por_lotacao).encode(
+        x=alt.X(
+            "lotacao:N",
+            sort=calculos.LOTACOES,
+            title="lotação informada no relato",
+            axis=alt.Axis(labelAngle=0),
+        ),
+        y=alt.Y(
+            "taxa_ocupada:Q",
+            title="% vaga ocupada",
+            scale=alt.Scale(domain=[0, 1]),
+            axis=alt.Axis(format="%"),
+        ),
+    )
+    st.altair_chart(
+        (
+            base.mark_bar(color=DESTAQUE).encode(
+                opacity=alt.Opacity(
+                    "lotacao:N",
+                    sort=calculos.LOTACOES,
+                    scale=alt.Scale(range=[0.35, 1]),
+                    legend=None,
+                ),
+                tooltip=[
+                    alt.Tooltip("lotacao:N", title="lotação"),
+                    alt.Tooltip("taxa_ocupada:Q", title="vaga ocupada", format=".0%"),
+                    alt.Tooltip("informadas:Q", title="relatos com vaga informada"),
+                ],
+            )
+            + base.mark_text(dy=-8).encode(text=alt.Text("taxa_ocupada:Q", format=".0%"))
+        ).properties(height=260),
+        width="stretch",
+    )
+    st.caption("Relato a relato: quando o veículo lota, a vaga PCD deixa de estar livre.")
+
+# ---------- Qualidade dos dados ----------
+with qualidade:
+    st.subheader("Dá para confiar nos números?")
+    diaria = dados_qualidade()
+    diaria = diaria[(diaria["data"] >= periodo[0]) & (diaria["data"] <= periodo[1])]
+    q = calculos.qualidade_no_periodo(diaria)
+    a, b, c, d = st.columns(4)
+    a.metric("Relatos recebidos", f"{q['relatos']:,}".replace(",", "."))
+    b.metric("Removidos", porcentagem(q["taxa_removidos"]))
+    c.metric("Substituídos", porcentagem(q["taxa_substituidos"]))
+    d.metric("Contestações", porcentagem(q["taxa_contestacao"]))
+    situacao = diaria.melt(
+        id_vars="data",
+        value_vars=["n_validos", "n_substituidos", "n_removidos"],
+        var_name="situacao",
+        value_name="relatos",
+    )
+    nomes = {"n_validos": "válidos", "n_substituidos": "substituídos", "n_removidos": "removidos"}
+    situacao["situacao"] = situacao["situacao"].map(nomes)
+    st.altair_chart(
+        alt.Chart(situacao, title="Relatos por dia e o que aconteceu com eles")
+        .mark_bar()
+        .encode(
+            x=alt.X("data:T", title=None, axis=alt.Axis(format="%d/%m")),
+            y=alt.Y("relatos:Q", title="relatos", axis=alt.Axis(format="d")),
+            color=alt.Color(
+                "situacao:N",
+                title=None,
+                scale=alt.Scale(domain=list(nomes.values()), range=[CINZA, "#fdba74", "#b91c1c"]),
+                legend=alt.Legend(orient="top"),
+            ),
+            tooltip=[alt.Tooltip("data:T", format="%d/%m/%Y"), "situacao:N", "relatos:Q"],
+        )
+        .properties(height=260),
+        width="stretch",
+    )
+    st.caption(
+        "Removidos: tirados pela moderação. Substituídos: refeitos pelo próprio autor em até "
+        "10 min. Contestações: fração dos votos que dizem 'não está mais assim'. Só o filtro "
+        "de período vale nesta aba; removidos e substituídos ficam fora das outras."
+    )
+
 st.divider()
 st.caption(
-    "Fonte: camada ouro do pipeline do MobiColab (`ouro.relatos_por_hora`). "
+    "Fonte: camada ouro do pipeline do MobiColab (`ouro.relatos_por_hora` e "
+    "`ouro.qualidade_diaria`). "
     "Taxas calculadas a partir das contagens somadas no filtro."
 )

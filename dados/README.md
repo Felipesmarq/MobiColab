@@ -147,14 +147,15 @@ Com a ouro gerada (`gerar_mock` e `pipeline`), na raiz do repositório:
 uv run --group dashboard streamlit run dados/dashboard/app.py
 ```
 
-Abre em <http://localhost:8501>. São quatro abas, cada uma com a pergunta que responde no título:
+Abre em <http://localhost:8501>. São cinco abas, cada uma com a pergunta que responde no título (decisões visuais em [`docs/dados/06-decisoes-visuais.md`](../docs/dados/06-decisoes-visuais.md)):
 
 | Aba | Pergunta | Visualização |
 | --- | --- | --- |
 | Visão geral | Como está o sistema no período escolhido? | Indicadores e relatos por dia |
 | Lotação | Em que linhas e horários a lotação é pior? (H1) | Mapa de calor linha × hora |
-| Climatização | Onde o ar falha e quando o calor pesa? (H2, H3) | Ranking de falha com IC de 95% e dispersão temperatura × "quente" |
-| Acessibilidade | Quando a vaga PCD está ocupada? (H4) | Barras por faixa horária, com a taxa de lotado |
+| Climatização | Onde o ar falha e quando o calor pesa? (H2, H3) | Ranking de falha com IC de 95% e "quente" por temperatura, com e sem ar |
+| Acessibilidade | Quando a vaga PCD está ocupada? (H4) | Barras por faixa horária com a taxa de lotado, e vaga ocupada por nível de lotação |
+| Qualidade dos dados | Dá para confiar nos números? | Removidos, substituídos e contestações; relatos por dia e o que aconteceu com eles |
 
 - **Filtros:** modal, linha, período e faixa horária, na barra lateral, valem para todas as abas.
 - **Dados:** o painel lê só `ouro.relatos_por_hora`, sem nenhum relato ou usuário individual (RF06).
