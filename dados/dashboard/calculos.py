@@ -118,3 +118,65 @@ def vaga_por_faixa(df):
     soma["taxa_lotado"] = _taxa(soma["n_lotado"], soma["n_relatos"])
     soma["ordem"] = soma["faixa_horaria"].map(FAIXAS.index)
     return soma.sort_values("ordem").drop(columns="ordem").reset_index(drop=True)
+
+
+GRUPOS_AR = {"Sem ar": "sem_ar", "Ar funcionando": "ar_funcionando"}
+LOTACOES = ["vazio", "moderado", "lotado"]
+
+
+def quente_por_temperatura_e_ar(df, minimo=MINIMO_CONFORTO):
+    """Taxa de 'quente' por grau de temperatura, separada por sem ar e ar funcionando (H3).
+
+    Usa os cruzamentos conforto × ar da ouro. Agrupa por grau (arredondado) e não por
+    hora, porque relatos com o ar informado são poucos em cada hora.
+    """
+    colunas = ["grupo", "temperatura", "informado", "taxa_quente"]
+    if df.empty:
+        return pd.DataFrame(columns=colunas)
+    base = df[df["temperatura_c"].notna()].assign(temperatura=lambda d: d["temperatura_c"].round())
+    partes = []
+    for grupo, sufixo in GRUPOS_AR.items():
+        soma = base.groupby("temperatura", as_index=False)[
+            [f"n_quente_{sufixo}", f"n_agradavel_{sufixo}", f"n_frio_{sufixo}"]
+        ].sum()
+        soma["informado"] = soma[
+            [f"n_quente_{sufixo}", f"n_agradavel_{sufixo}", f"n_frio_{sufixo}"]
+        ].sum(axis=1)
+        soma = soma[soma["informado"] >= minimo].copy()
+        soma["taxa_quente"] = soma[f"n_quente_{sufixo}"] / soma["informado"]
+        soma["grupo"] = grupo
+        partes.append(soma[colunas])
+    return pd.concat(partes, ignore_index=True)
+
+
+def vaga_por_lotacao(df):
+    """Vaga PCD ocupada por nível de lotação, relato a relato (H4, cruzamentos da ouro)."""
+    linhas = []
+    for lotacao in LOTACOES:
+        ocupada = int(df[f"n_vaga_ocupada_{lotacao}"].sum()) if len(df) else 0
+        disponivel = int(df[f"n_vaga_disponivel_{lotacao}"].sum()) if len(df) else 0
+        informadas = ocupada + disponivel
+        linhas.append(
+            {
+                "lotacao": lotacao,
+                "informadas": informadas,
+                "taxa_ocupada": ocupada / informadas if informadas else np.nan,
+            }
+        )
+    return pd.DataFrame(linhas)
+
+
+def qualidade_no_periodo(qualidade, periodo=None):
+    """Resumo da página de qualidade a partir de `ouro.qualidade_diaria` (só o período filtra)."""
+    if periodo:
+        inicio, fim = periodo
+        qualidade = qualidade[(qualidade["data"] >= inicio) & (qualidade["data"] <= fim)]
+    relatos = int(qualidade["n_relatos_total"].sum())
+    votos = int(qualidade["n_confirmacoes"].sum() + qualidade["n_contestacoes"].sum())
+    return {
+        "relatos": relatos,
+        "validos": int(qualidade["n_validos"].sum()),
+        "taxa_removidos": qualidade["n_removidos"].sum() / relatos if relatos else None,
+        "taxa_substituidos": qualidade["n_substituidos"].sum() / relatos if relatos else None,
+        "taxa_contestacao": qualidade["n_contestacoes"].sum() / votos if votos else None,
+    }
