@@ -108,6 +108,29 @@ def test_contagens_por_dimensao(linhas, externos):
     assert linha["destino"] == "Piedade"
 
 
+def test_cruzamentos_para_h3_e_h4(linhas, externos):
+    """Issue #66: a EDA precisa de conforto × ar (H3) e vaga × lotação (H4) por relato."""
+    _relato(1, conforto_termico="quente", ar_condicionado=ArCondicionado.SEM_AR)
+    _relato(2, conforto_termico="quente", ar_condicionado=ArCondicionado.SEM_AR)
+    _relato(3, conforto_termico="agradavel", ar_condicionado=ArCondicionado.FUNCIONANDO)
+    _relato(4, conforto_termico="quente")  # ar não informado: fica fora do cruzamento
+    _relato(5, lotacao=Lotacao.LOTADO, vaga_pcd=VagaPcd.OCUPADA)
+    _relato(6, lotacao=Lotacao.VAZIO, vaga_pcd=VagaPcd.DISPONIVEL)
+    _pipeline(externos)
+
+    linha = banco.ler(OURO_RELATOS_POR_HORA).iloc[0]
+    assert linha["n_quente_sem_ar"] == 2
+    assert linha["n_agradavel_ar_funcionando"] == 1
+    assert linha["n_quente_ar_funcionando"] == 0
+    assert linha["n_vaga_ocupada_lotado"] == 1
+    assert linha["n_vaga_disponivel_vazio"] == 1
+    assert linha["n_vaga_ocupada_vazio"] == 0
+    cruzados_quente = sum(
+        linha[f"n_quente_{a}"] for a in ("ar_funcionando", "ar_nao_funcionando", "sem_ar")
+    )
+    assert cruzados_quente == linha["n_quente"] - 1  # o quente sem ar informado
+
+
 def test_temperatura_da_hora_entra_no_agregado(linhas, externos):
     (externos / "temperatura" / "inmet.csv").write_text(
         "data_hora,temperatura_c,fonte\n2026-10-01T09:00:00+00:00,31.5,inmet\n", encoding="utf-8"

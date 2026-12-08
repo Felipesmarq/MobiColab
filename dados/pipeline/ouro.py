@@ -17,6 +17,7 @@ from relatos.models import ArCondicionado, ConfortoTermico, Lotacao, VagaPcd
 
 from . import banco
 from .esquemas import (
+    CRUZAMENTOS,
     OURO_QUALIDADE_DIARIA,
     OURO_RELATOS_POR_HORA,
     OURO_TAXAS_POR_LINHA,
@@ -90,8 +91,13 @@ def montar_relatos_por_hora(relatos, temperatura):
     df = relatos.copy()
     for coluna, (origem, valor) in INDICADORES.items():
         df[coluna] = (df[origem] == valor).astype(int)
+    for coluna, condicoes in CRUZAMENTOS.items():
+        marca = True
+        for origem, valor in condicoes:
+            marca = marca & (df[origem] == valor)
+        df[coluna] = marca.astype(int)
     df["n_relatos"] = 1
-    contagens = ["n_relatos", *INDICADORES, "n_confirmacoes", "n_contestacoes"]
+    contagens = ["n_relatos", *INDICADORES, *CRUZAMENTOS, "n_confirmacoes", "n_contestacoes"]
 
     agregado = df.groupby(CHAVE_HORA, dropna=False, as_index=False)[contagens].sum()
     clima = temperatura[["data", "hora", "temperatura_c", "fonte"]].rename(
