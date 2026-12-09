@@ -54,6 +54,24 @@ def porcentagem(valor):
 
 por_hora = dados()
 
+# CSS do tema (RF06): cards de indicador como no canvas e 2 colunas em telas
+# pequenas (celular), já que o Streamlit só dá colunas de largura fixa.
+st.markdown(
+    """<style>
+    [data-testid="stMetric"] {
+        background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 1rem 1.25rem;
+    }
+    @media (max-width: 480px) {
+        [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: 0.6rem; }
+        [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+            min-width: 45% !important; flex: 1 1 45% !important;
+        }
+    }
+    </style>""",
+    unsafe_allow_html=True,
+)
+
 # Volta para o site na mesma aba (st.link_button abriria outra aba).
 st.markdown(
     f'<a href="{escape(settings.SITE_URL)}" target="_self" style="display:inline-block;'
@@ -66,9 +84,28 @@ if por_hora.empty:
     st.warning("A camada ouro está vazia. Rode `gerar_mock` e `pipeline` e recarregue a página.")
     st.stop()
 
-# ---------- Filtros (valem para todas as abas) ----------
+# ---------- Barra lateral: marca, filtros (valem para todas as abas) e aviso ----------
 with st.sidebar:
-    st.header("Filtros")
+    st.markdown(
+        '<div style="display:flex;align-items:center;gap:10px;padding:0.25rem 0 0.75rem">'
+        '<span style="width:32px;height:32px;border-radius:8px;background:#1e3a8a;'
+        "flex:0 0 auto;display:flex;align-items:center;justify-content:center;"
+        'color:#fff;font-size:16px">🚌</span>'
+        '<span style="display:flex;flex-direction:column;line-height:1.2">'
+        '<span style="font-size:14px;font-weight:600">MobiColab</span>'
+        '<span style="font-size:12px;color:#71717a">Painel de dados · Recife</span>'
+        "</span></div>",
+        unsafe_allow_html=True,
+    )
+    st.divider()
+
+    st.markdown(
+        '<div style="display:flex;align-items:baseline;justify-content:space-between">'
+        '<span style="font-size:12px;font-weight:500;color:#71717a">FILTROS</span>'
+        '<span style="font-size:12px;color:#71717a">valem para todas as abas</span>'
+        "</div>",
+        unsafe_allow_html=True,
+    )
     modais = st.multiselect(
         "Modal",
         sorted(por_hora["modal"].unique()),
@@ -88,6 +125,16 @@ with st.sidebar:
         calculos.FAIXAS,
         format_func=calculos.NOME_FAIXA.get,
         placeholder="Todas",
+    )
+
+    st.markdown(
+        '<div style="margin-top:0.75rem;padding:0.75rem;border:1px solid #e4e4e7;'
+        'border-radius:10px;background:#ffffff;display:flex;gap:8px">'
+        '<span aria-hidden="true">🔒</span>'
+        '<span style="font-size:12px;line-height:1.5;color:#71717a">'
+        "Só números agregados. Nenhum relato ou passageiro individual aparece aqui."
+        "</span></div>",
+        unsafe_allow_html=True,
     )
 
 periodo = periodo if isinstance(periodo, tuple) and len(periodo) == 2 else (inicio, fim)
@@ -128,44 +175,111 @@ with visao:
         .properties(height=220),
         width="stretch",
     )
+    st.caption(
+        "Os números grandes dão a ordem de grandeza do período. As barras mostram o "
+        "ritmo da semana: picos e quedas são volume de relatos, não lotação."
+    )
 
 # ---------- Lotação (H1) ----------
 with lotacao:
     st.subheader("Em que linhas e horários a lotação é pior?")
     mapa = calculos.lotacao_linha_hora(filtrado)
-    st.altair_chart(
-        alt.Chart(mapa)
-        .mark_rect()
-        .encode(
-            x=alt.X("hora:O", title="hora (Recife)", axis=alt.Axis(labelAngle=0)),
-            y=alt.Y("linha_codigo:N", title="linha"),
-            color=alt.Color(
-                "taxa_lotado:Q",
-                title="% lotado",
-                scale=alt.Scale(scheme="reds", domain=[0, 1]),
-                legend=alt.Legend(format="%"),
-            ),
-            tooltip=[
-                alt.Tooltip("linha_codigo:N", title="linha"),
-                alt.Tooltip("hora:O", title="hora"),
-                alt.Tooltip("taxa_lotado:Q", title="lotado", format=".0%"),
-                alt.Tooltip("n_relatos:Q", title="relatos"),
-            ],
+    linha_pico = calculos.linha_mais_lotada(mapa)
+    hora_pico = calculos.horario_mais_cheio(mapa)
+    faixa_calma = calculos.faixa_mais_tranquila(filtrado)
+    sem_relatos = "sem relatos no período"
+
+    a, b, c, d = st.columns(4)
+    a.metric(
+        "Relatos 'Lotado'",
+        porcentagem(resumo["taxa_lotado"]),
+        help="De todos os relatos de lotação no período.",
+    )
+    b.metric(
+        "Linha mais lotada",
+        linha_pico[0] if linha_pico else "—",
+        help=f"{porcentagem(linha_pico[1])} de 'lotado'" if linha_pico else sem_relatos,
+    )
+    c.metric(
+        "Horário mais cheio",
+        f"{hora_pico[0]:02d}h" if hora_pico else "—",
+        help=f"{porcentagem(hora_pico[1])} de 'lotado' nessa hora" if hora_pico else sem_relatos,
+    )
+    d.metric(
+        "Faixa mais tranquila",
+        calculos.NOME_FAIXA[faixa_calma[0]].split(" (")[0] if faixa_calma else "—",
+        help=f"{porcentagem(faixa_calma[1])} de 'lotado'" if faixa_calma else sem_relatos,
+    )
+
+    if mapa.empty:
+        st.info(
+            "Nenhuma célula com relatos suficientes para esse filtro. "
+            "Amplie o período ou tire algum filtro."
         )
-        .properties(height=max(200, 44 * mapa["linha_codigo"].nunique())),
-        width="stretch",
-    )
-    st.caption(
-        "Cada célula é a fração dos relatos daquela linha e hora que disseram 'lotado'. "
-        "Células claras com poucos relatos (passe o mouse) são pouco confiáveis."
-    )
+    else:
+        st.altair_chart(
+            alt.Chart(mapa)
+            .mark_rect()
+            .encode(
+                x=alt.X("hora:O", title="hora (Recife)", axis=alt.Axis(labelAngle=0)),
+                y=alt.Y("linha_codigo:N", title="linha"),
+                color=alt.Color(
+                    "taxa_lotado:Q",
+                    title="% lotado",
+                    scale=alt.Scale(scheme="reds", domain=[0, 1]),
+                    legend=alt.Legend(format="%"),
+                ),
+                tooltip=[
+                    alt.Tooltip("linha_codigo:N", title="linha"),
+                    alt.Tooltip("hora:O", title="hora"),
+                    alt.Tooltip("taxa_lotado:Q", title="lotado", format=".0%"),
+                    alt.Tooltip("n_relatos:Q", title="relatos"),
+                ],
+            )
+            .properties(height=max(200, 44 * mapa["linha_codigo"].nunique())),
+            width="stretch",
+        )
+        st.caption(
+            "Cada célula é a fração dos relatos daquela linha e hora que disseram 'lotado'. "
+            f"Células com menos de {calculos.MINIMO_CELULA} relatos ficam em branco: não há "
+            "dados suficientes ali."
+        )
 
 # ---------- Climatização (H2 e H3) ----------
 with clima:
     st.subheader("Onde o ar-condicionado falha e quando o calor pesa?")
-    esquerda, direita = st.columns(2)
 
     ranking = calculos.falha_do_ar(filtrado)
+    taxa_quente_ar = calculos.taxa_quente_por_ar(filtrado)
+    sem_dados_quente = "sem relatos suficientes"
+
+    a, b, c, d = st.columns(4)
+    a.metric(
+        "Ar não funcionando",
+        porcentagem(calculos.taxa_falha_ar(filtrado)),
+        help="Dos relatos com o ar informado, no período.",
+    )
+    b.metric(
+        "Linhas com falha recorrente",
+        calculos.linhas_com_falha_recorrente(ranking),
+        help="30% ou mais de relatos de falha do ar.",
+    )
+    c.metric(
+        "'Quente' com ar falhando",
+        porcentagem(taxa_quente_ar["Sem ar"]) if taxa_quente_ar["Sem ar"] is not None else "—",
+        help=(
+            f"Contra {porcentagem(taxa_quente_ar['Ar funcionando'])} com ar funcionando."
+            if taxa_quente_ar["Ar funcionando"] is not None
+            else sem_dados_quente
+        ),
+    )
+    d.metric(
+        f"Horas acima de {calculos.LIMITE_QUENTE_C} °C",
+        calculos.horas_acima_de(filtrado),
+        help="No período filtrado.",
+    )
+
+    esquerda, direita = st.columns(2)
     with esquerda:
         st.markdown("**Falha do ar por linha**")
         if ranking.empty:
@@ -243,6 +357,35 @@ with clima:
 # ---------- Acessibilidade (H4) ----------
 with acessibilidade:
     st.subheader("Quando a vaga PCD está ocupada?")
+
+    taxa_pico, taxa_fora_pico = calculos.taxa_ocupada_pico_e_fora(filtrado)
+    modal_critico = calculos.modal_mais_critico(filtrado)
+    sem_dados_vaga = "sem relatos suficientes"
+
+    a, b, c, d = st.columns(4)
+    a.metric(
+        "Relatos sobre a vaga PCD",
+        porcentagem(calculos.taxa_informada_vaga(filtrado)),
+        help="De todos os relatos do período.",
+    )
+    b.metric(
+        "Ocupada nos picos",
+        porcentagem(taxa_pico),
+        help="Faixas de pico da manhã e da tarde.",
+    )
+    c.metric(
+        "Ocupada fora do pico",
+        porcentagem(taxa_fora_pico),
+        help="Demais faixas horárias.",
+    )
+    d.metric(
+        "Modal mais crítico",
+        calculos.NOME_MODAL.get(modal_critico[0], modal_critico[0]) if modal_critico else "—",
+        help=f"{porcentagem(modal_critico[1])} ocupada no período"
+        if modal_critico
+        else sem_dados_vaga,
+    )
+
     vaga = calculos.vaga_por_faixa(filtrado)
     vaga["faixa"] = vaga["faixa_horaria"].map(calculos.NOME_FAIXA)
     vaga["rotulo"] = vaga["faixa_horaria"].map(calculos.ROTULO_FAIXA)
@@ -361,6 +504,18 @@ with qualidade:
         "10 min. Contestações: fração dos votos que dizem 'não está mais assim'. Só o filtro "
         "de período vale nesta aba; removidos e substituídos ficam fora das outras."
     )
+
+    with st.container(border=True):
+        st.markdown("##### Como ler esta página")
+        st.caption("O que cada número diz sobre a confiança")
+        st.markdown(
+            "- **Cobertura baixa** quer dizer que muitas linhas não têm relato: os "
+            "rankings das outras abas falam só das linhas cobertas.\n"
+            "- **Confirmação** é o sinal mais forte de que o relato bate com a "
+            "realidade.\n"
+            "- **Contestação alta** numa linha pode indicar relatos antigos ou abuso: "
+            "vale olhar a fila de moderação."
+        )
 
 st.divider()
 st.caption(
