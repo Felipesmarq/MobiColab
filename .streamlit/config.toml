@@ -2,9 +2,10 @@
 # pasta de onde é executado, por isso ele fica na raiz (ADR 0024).
 [theme]
 base = "light"
-primaryColor = "#1e3a8a"
-backgroundColor = "#fafafa"
-secondaryBackgroundColor = "#f4f4f5"
+primaryColor = "#1d6434"
+backgroundColor = "#fbf8f2"
+secondaryBackgroundColor = "#e6d6be"
+textColor = "#44371a"
 borderColor = "#e4e4e7"
 font = "Geist:https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap"
 

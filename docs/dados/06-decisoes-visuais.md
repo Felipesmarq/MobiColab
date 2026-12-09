@@ -11,8 +11,8 @@ O painel responde a uma pergunta por aba e lê só a camada ouro do pipeline (RD
 | O título de cada aba é a pergunta que ela responde | O leitor sabe o que procurar antes de olhar o gráfico (narrativa visual, RD05) |
 | Taxas saem da soma das contagens do filtro, nunca de média de taxas | Uma hora com 2 relatos não pode pesar como uma com 90 |
 | Taxa sem denominador fica vazia, não zero | "Ninguém informou" é diferente de "ninguém viu o problema" |
-| Um azul de destaque (`#1e3a8a`, o mesmo do site) para o que o gráfico quer mostrar; cinza para o resto | Cor só onde há o que destacar (pré-atenção) |
-| Vermelho só para lotação (mapa de calor) e para relatos removidos | Vermelho lê como alerta; usado só onde é alerta |
+| Verde de destaque (`#1d6434`, o mesmo do site), com bege e marrom nos recortes e escalas | Cor só onde há o que destacar (pré-atenção) |
+| Vermelho para relatos removidos | Vermelho lê como alerta; usado só onde é alerta |
 | Porcentagens com eixo de 0% a 100% | Barras e linhas sem eixo cortado não exageram diferenças |
 | Uma legenda curta abaixo de cada gráfico diz como ler e qual o cuidado | O painel é público; quem abre não conhece o pipeline |
 | Aviso de **DADOS MOCKADOS** no topo sempre que os dados exibidos são mockados | Regra do RD02 |
@@ -22,13 +22,13 @@ O painel responde a uma pergunta por aba e lê só a camada ouro do pipeline (RD
 
 | Aba | Pergunta | Gráfico | Por que esse tipo | Cor | O que mostra (mock) |
 | --- | --- | --- | --- | --- | --- |
-| Visão geral | Como está o sistema no período escolhido? | 4 indicadores e barras de relatos por dia | Números grandes dão a ordem de grandeza; barras por dia mostram o ritmo da semana | Azul de destaque | 23.696 relatos válidos, 46% de "lotado"; fim de semana com metade do volume |
-| Lotação | Em que linhas e horários a lotação é pior? (H1) | Mapa de calor linha × hora | Duas dimensões categóricas e uma taxa: o padrão aparece como faixas, sem ler número por número | Escala de vermelhos de 0% a 100% | Picos às 6–8h e 17–19h em todas as linhas; 1076 e SUL, que passam por Terminal Integrado, ficam mais escuras (72% × 59% de "lotado" no pico) |
-| Climatização | Onde o ar falha? (H2) | Barras horizontais ordenadas, com intervalo de confiança de 95% | Ranking pede barras ordenadas; o intervalo impede comparar linhas que na verdade empatam | Azul; intervalo em preto | Falha de 40% (061) a 60% (018); a legenda avisa que a taxa observada superestima a real (MNAR) |
-| Climatização | Quando o calor pesa? (H3) | Linhas da taxa de "quente" por grau de temperatura, uma sem ar e outra com ar funcionando | Duas séries contra uma variável contínua; a distância entre as linhas é o achado | Sem ar em azul (o achado); ar funcionando em cinza | Sem ar, o "quente" vai de 21% a 81% entre 22 °C e 32 °C; com o ar funcionando, fica perto de 17% |
-| Acessibilidade | Quando a vaga PCD está ocupada? (H4) | Barras por faixa horária, com a linha tracejada da taxa de "lotado" | Faixas em ordem do dia; a linha mostra que vaga e lotação andam juntas | Azul; linha em preto | De 18% na madrugada a 54–56% nos picos |
-| Acessibilidade | (mesma pergunta, relato a relato) | Barras de vaga ocupada por nível de lotação | Três categorias ordenadas; a escada é o achado | Um azul em três intensidades (vazio → lotado) | Vaga ocupada em 16% dos relatos de veículo vazio, 32% de moderado e 69% de lotado (V de Cramér = 0,44) |
-| Qualidade dos dados | Dá para confiar nos números? | 4 indicadores e barras empilhadas por dia (válidos, substituídos, removidos) | Partes de um todo por dia; mostra quanto fica fora da análise e por quê | Válidos em cinza; substituídos em laranja claro; removidos em vermelho | 3% removidos pela moderação, 5% substituídos pelo autor, 23% dos votos contestam |
+| Visão geral | Como está o sistema no período escolhido? | 4 indicadores e barras de relatos por dia | Números grandes dão a ordem de grandeza; barras por dia mostram o ritmo da semana | Verde de destaque | 23.696 relatos válidos, 46% de "lotado"; fim de semana com metade do volume |
+| Lotação | Em que linhas e horários a lotação é pior? (H1) | Mapa de calor linha × hora | Duas dimensões categóricas e uma taxa: o padrão aparece como faixas, sem ler número por número | Escala de bege a marrom, de 0% a 100% | Picos às 6–8h e 17–19h em todas as linhas; 1076 e SUL, que passam por Terminal Integrado, ficam mais escuras (72% × 59% de "lotado" no pico) |
+| Climatização | Onde o ar falha? (H2) | Barras horizontais ordenadas, com intervalo de confiança de 95% | Ranking pede barras ordenadas; o intervalo impede comparar linhas que na verdade empatam | Verde, com intervalo em preto | Falha de 40% (061) a 60% (018); a legenda avisa que a taxa observada superestima a real (MNAR) |
+| Climatização | Quando o calor pesa? (H3) | Linhas da taxa de "quente" por grau de temperatura, uma sem ar e outra com ar funcionando | Duas séries contra uma variável contínua; a distância entre as linhas é o achado | Sem ar em verde e ar funcionando em marrom médio | Sem ar, o "quente" vai de 21% a 81% entre 22 °C e 32 °C; com o ar funcionando, fica perto de 17% |
+| Acessibilidade | Quando a vaga PCD está ocupada? (H4) | Barras por faixa horária, com a linha tracejada da taxa de "lotado" | Faixas em ordem do dia; a linha mostra que vaga e lotação andam juntas | Verde, com linha em preto | De 18% na madrugada a 54–56% nos picos |
+| Acessibilidade | (mesma pergunta, relato a relato) | Barras de vaga ocupada por nível de lotação | Três categorias ordenadas; a escada é o achado | Verde em três intensidades (vazio → lotado) | Vaga ocupada em 16% dos relatos de veículo vazio, 32% de moderado e 69% de lotado (V de Cramér = 0,44) |
+| Qualidade dos dados | Dá para confiar nos números? | 4 indicadores e barras empilhadas por dia (válidos, substituídos, removidos) | Partes de um todo por dia; mostra quanto fica fora da análise e por quê | Válidos em verde, substituídos em bege escuro e removidos em vermelho | 3% removidos pela moderação, 5% substituídos pelo autor, 23% dos votos contestam |
 
 ## 3. Checklist de design
 
@@ -37,7 +37,7 @@ Preenchido pela equipe de CC; a coluna "Design" é da revisão com a equipe de D
 | Critério | Situação | Design |
 | --- | --- | --- |
 | **Clareza:** cada gráfico responde à pergunta do título sem precisar de explicação oral | Sim, com legenda de leitura abaixo de cada um | A revisar |
-| **Contraste:** texto e marcas legíveis no tema claro (WCAG AA) | Azul `#1e3a8a` sobre branco tem contraste 10,4:1; o cinza `#94a3b8` só é usado em marcas, não em texto | A revisar |
+| **Contraste:** texto e marcas legíveis no tema claro (WCAG AA) | O verde sobre branco tem contraste de 7,2:1 e o marrom sobre o bege tem 8,1:1 | A revisar |
 | **Hierarquia visual:** pergunta → gráfico → legenda; o achado em destaque | Sim; um destaque por gráfico | A revisar |
 | **Usabilidade:** filtros visíveis e que afetam tudo; funciona em tela estreita | Filtros na barra lateral; rótulos encurtados para não cortar; dica de mouse com os números | A revisar (testar em 360 px) |
 | **Coerência com o site:** mesma cor, botão de voltar ao site | Sim; "Painel" no menu do site e "Voltar para o MobiColab" no painel | A revisar com a linha visual (#69) |

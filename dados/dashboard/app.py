@@ -30,8 +30,10 @@ from django.utils.html import escape  # noqa: E402
 from dados.dashboard import calculos  # noqa: E402
 from dados.dashboard.dados import carregar, carregar_qualidade  # noqa: E402
 
-DESTAQUE = "#1e3a8a"  # azul do app
-CINZA = "#94a3b8"
+DESTAQUE = "#1d6434"
+BEGE = "#e6d6be"
+MARROM = "#44371a"
+MARROM_MEDIO = "#8a7350"
 
 st.set_page_config(
     page_title="Painel · MobiColab", page_icon=":material/directions_bus:", layout="wide"
@@ -59,7 +61,7 @@ por_hora = dados()
 st.markdown(
     """<style>
     [data-testid="stMetric"] {
-        background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px;
+        background: #ffffff; border: 1px solid #ded0b8; border-radius: 14px;
         box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 1rem 1.25rem;
     }
     @media (max-width: 480px) {
@@ -75,8 +77,8 @@ st.markdown(
 # Volta para o site na mesma aba (st.link_button abriria outra aba).
 st.markdown(
     f'<a href="{escape(settings.SITE_URL)}" target="_self" style="display:inline-block;'
-    "padding:0.45rem 0.9rem;border:1px solid #1e3a8a;border-radius:0.375rem;"
-    'color:#1e3a8a;font-weight:600;text-decoration:none">← Voltar para o MobiColab</a>',
+    "padding:0.45rem 0.9rem;border:1px solid #1d6434;border-radius:0.375rem;"
+    'color:#1d6434;font-weight:600;text-decoration:none">← Voltar para o MobiColab</a>',
     unsafe_allow_html=True,
 )
 st.title("Como está o transporte do Recife")
@@ -88,12 +90,12 @@ if por_hora.empty:
 with st.sidebar:
     st.markdown(
         '<div style="display:flex;align-items:center;gap:10px;padding:0.25rem 0 0.75rem">'
-        '<span style="width:32px;height:32px;border-radius:8px;background:#1e3a8a;'
+        '<span style="width:32px;height:32px;border-radius:8px;background:#1d6434;'
         "flex:0 0 auto;display:flex;align-items:center;justify-content:center;"
         'color:#fff;font-size:16px">🚌</span>'
         '<span style="display:flex;flex-direction:column;line-height:1.2">'
         '<span style="font-size:14px;font-weight:600">MobiColab</span>'
-        '<span style="font-size:12px;color:#71717a">Painel de dados · Recife</span>'
+        '<span style="font-size:12px;color:#665944">Painel de dados · Recife</span>'
         "</span></div>",
         unsafe_allow_html=True,
     )
@@ -101,8 +103,8 @@ with st.sidebar:
 
     st.markdown(
         '<div style="display:flex;align-items:baseline;justify-content:space-between">'
-        '<span style="font-size:12px;font-weight:500;color:#71717a">FILTROS</span>'
-        '<span style="font-size:12px;color:#71717a">valem para todas as abas</span>'
+        '<span style="font-size:12px;font-weight:500;color:#665944">FILTROS</span>'
+        '<span style="font-size:12px;color:#665944">valem para todas as abas</span>'
         "</div>",
         unsafe_allow_html=True,
     )
@@ -128,10 +130,10 @@ with st.sidebar:
     )
 
     st.markdown(
-        '<div style="margin-top:0.75rem;padding:0.75rem;border:1px solid #e4e4e7;'
+        '<div style="margin-top:0.75rem;padding:0.75rem;border:1px solid #ded0b8;'
         'border-radius:10px;background:#ffffff;display:flex;gap:8px">'
         '<span aria-hidden="true">🔒</span>'
-        '<span style="font-size:12px;line-height:1.5;color:#71717a">'
+        '<span style="font-size:12px;line-height:1.5;color:#665944">'
         "Só números agregados. Nenhum relato ou passageiro individual aparece aqui."
         "</span></div>",
         unsafe_allow_html=True,
@@ -226,7 +228,7 @@ with lotacao:
                 color=alt.Color(
                     "taxa_lotado:Q",
                     title="% lotado",
-                    scale=alt.Scale(scheme="reds", domain=[0, 1]),
+                    scale=alt.Scale(domain=[0, 1], range=[BEGE, MARROM]),
                     legend=alt.Legend(format="%"),
                 ),
                 tooltip=[
@@ -335,7 +337,9 @@ with clima:
                     color=alt.Color(
                         "grupo:N",
                         title=None,
-                        scale=alt.Scale(domain=list(calculos.GRUPOS_AR), range=[DESTAQUE, CINZA]),
+                        scale=alt.Scale(
+                            domain=list(calculos.GRUPOS_AR), range=[DESTAQUE, MARROM_MEDIO]
+                        ),
                         legend=alt.Legend(orient="top"),
                     ),
                     tooltip=[
@@ -491,7 +495,9 @@ with qualidade:
             color=alt.Color(
                 "situacao:N",
                 title=None,
-                scale=alt.Scale(domain=list(nomes.values()), range=[CINZA, "#fdba74", "#b91c1c"]),
+                scale=alt.Scale(
+                    domain=list(nomes.values()), range=[DESTAQUE, "#b69b72", "#b91c1c"]
+                ),
                 legend=alt.Legend(orient="top"),
             ),
             tooltip=[alt.Tooltip("data:T", format="%d/%m/%Y"), "situacao:N", "relatos:Q"],
