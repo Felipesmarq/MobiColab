@@ -24,10 +24,11 @@
            hx-select="#resultados-busca" hx-target="#resultados-busca" hx-swap="outerHTML"
            hx-indicator="#esqueleto-busca" hx-push-url="true"
            hx-on:htmx:before-request="document.getElementById('resultados-busca').setAttribute('aria-busy','true')"
-           hx-on:htmx:after-request="document.getElementById('resultados-busca').setAttribute('aria-busy','false')">
+           hx-on:htmx:after-request="const resultados = document.getElementById('resultados-busca'); resultados.setAttribute('aria-busy','false'); if (event.detail.successful) document.getElementById('anuncio-busca').textContent = resultados.dataset.anuncio">
   </div>
   <span id="busca-ajuda" class="text-[13px] text-[var(--muted-foreground)]">Os resultados aparecem enquanto você digita.</span>
 </form>
+<p id="anuncio-busca" role="status" class="sr-only"></p>
 
 <div id="esqueleto-busca" aria-hidden="true" class="mt-4 flex-col gap-2.5">
   {% for _ in "123" %}
@@ -41,9 +42,11 @@
   {% endfor %}
 </div>
 
-<section id="resultados-busca" aria-labelledby="lista-titulo" aria-busy="false" class="mt-4 flex flex-col gap-3">
+<section id="resultados-busca" aria-labelledby="lista-titulo" aria-busy="false"
+         data-anuncio="{% if termo %}{{ linhas|length }} linha{{ linhas|length|pluralize }} para {{ termo }}{% endif %}"
+         class="mt-4 flex flex-col gap-3">
   <div class="flex items-center justify-between gap-2">
-    <h2 id="lista-titulo" aria-live="polite" class="text-base font-semibold tracking-[-0.01em]">{{ titulo_lista }}</h2>
+    <h2 id="lista-titulo" class="text-base font-semibold tracking-[-0.01em]">{{ titulo_lista }}</h2>
     {% if termo and linhas %}
       <span class="badge" data-variant="secondary">{{ linhas|length }} linha{{ linhas|length|pluralize }}</span>
     {% endif %}

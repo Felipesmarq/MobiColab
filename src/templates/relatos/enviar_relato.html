@@ -20,7 +20,7 @@
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
       </span>
       <div class="flex flex-col gap-2">
-        <h1 class="text-[26px] font-semibold tracking-[-0.025em]">Obrigado por colaborar!</h1>
+        <h1 tabindex="-1" data-foco-apos-envio class="text-[26px] font-semibold tracking-[-0.025em]">Obrigado por colaborar!</h1>
         <p class="text-[15px] text-[var(--muted-foreground)]">
           Seu relato já conta no status da linha {{ linha.codigo }}, sentido
           {% if relato.sentido == "ida" %}{{ linha.destino_ida }}{% else %}{{ linha.destino_volta|default:linha.destino_ida }}{% endif %}. Quem está no ponto vê agora.

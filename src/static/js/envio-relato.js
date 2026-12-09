@@ -21,14 +21,16 @@
   }
 
   function avisar(formulario, texto) {
-    var aviso = formulario.querySelector("#erro-envio");
+    var aviso = formulario.closest("#tela-relato").querySelector("#erro-envio");
     if (!aviso) return;
+    aviso.hidden = !texto;
     var corpo = aviso.querySelector("[data-texto-erro-envio]");
     if (corpo) corpo.textContent = texto || "";
-    aviso.hidden = !texto;
-    if (texto) {
-      var rotulo = formulario.querySelector("[data-rotulo-padrao]");
-      if (rotulo) rotulo.textContent = "Tentar novamente";
+    var rotulo = formulario.querySelector("[data-rotulo-padrao]");
+    if (rotulo) rotulo.textContent = texto ? "Tentar novamente" : "Enviar relato";
+    if (texto && document.activeElement === document.body) {
+      var botao = formulario.querySelector("button[type=submit]");
+      if (botao) requestAnimationFrame(function () { botao.focus(); });
     }
   }
 
@@ -42,6 +44,13 @@
   document.body.addEventListener("htmx:beforeRequest", function (evento) {
     var formulario = formularioDo(evento);
     if (formulario) avisar(formulario, "");
+  });
+
+  document.body.addEventListener("htmx:afterSettle", function (evento) {
+    var tela = evento.detail.elt;
+    if (tela.id !== "tela-relato") return;
+    var destino = tela.querySelector("[data-foco-apos-envio]");
+    if (destino) destino.focus();
   });
 
   // Se a sessão expirou, a resposta é a página de login, que não tem

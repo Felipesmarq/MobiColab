@@ -315,7 +315,7 @@ onde t = minutos desde o relato (ou desde a última confirmação), c = confirma
 | RNF01 | Mobile-first: usável com uma mão em tela de 360 px | Revisão de design + teste manual em celular |
 | RNF02 | Envio de relato responde em < 1 s (p95) com rede 4G | Teste de carga com Locust |
 | RNF03 | Com conexão instável, o envio falha com mensagem clara e o formulário mantém o que foi preenchido | Teste com rede lenta e offline no DevTools |
-| RNF04 | Acessibilidade WCAG 2.1 AA — o público inclui PCDs | Lighthouse + leitor de tela |
+| RNF04 | Acessibilidade WCAG 2.1 AA — o público inclui PCDs | [Lighthouse + leitor de tela](acessibilidade.md) |
 | RNF05 | LGPD: nenhuma localização contínua é guardada; relato guarda só linha, sentido e hora | Revisão do modelo de dados |
 | RNF08 | Novos modais entram sem mudar o modelo de dados: um valor em `Modal` e um mapeamento GTFS | Procedimento descrito em `docs/decisoes/` |
 | RNF06 | Cobertura de testes ≥ 80% em `src/relatos/regras.py` | `coverage` no CI |
