@@ -13,9 +13,12 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-for caminho in (RAIZ / "src", RAIZ):
-    if str(caminho) not in sys.path:
-        sys.path.insert(0, str(caminho))
+# O Streamlit acrescenta a pasta do script a sys.path. O pacote dados/ deve
+# vir antes dela para evitar que dashboard/dados.py seja importado como dados.
+for caminho in (str(RAIZ / "src"), str(RAIZ)):
+    if caminho in sys.path:
+        sys.path.remove(caminho)
+    sys.path.insert(0, caminho)
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
 import django  # noqa: E402
@@ -25,6 +28,7 @@ django.setup()
 import altair as alt  # noqa: E402
 import streamlit as st  # noqa: E402
 from django.conf import settings  # noqa: E402
+from django.db import transaction  # noqa: E402
 from django.utils.html import escape  # noqa: E402
 
 from dados.dashboard import calculos  # noqa: E402
@@ -34,6 +38,7 @@ DESTAQUE = "#1d6434"
 BEGE = "#e6d6be"
 MARROM = "#44371a"
 MARROM_MEDIO = "#8a7350"
+NOME_ORIGEM = {"real": "Reais", "mock": "Simulados"}
 
 st.set_page_config(
     page_title="Painel · MobiColab", page_icon=":material/directions_bus:", layout="wide"
@@ -42,19 +47,16 @@ st.set_page_config(
 
 @st.cache_data(ttl=600, show_spinner="Carregando a camada ouro…")
 def dados():
-    return carregar()
-
-
-@st.cache_data(ttl=600, show_spinner=False)
-def dados_qualidade():
-    return carregar_qualidade()
+    with transaction.atomic():
+        return carregar(), carregar_qualidade()
 
 
 def porcentagem(valor):
     return "—" if valor is None else f"{valor:.0%}".replace(".", ",")
 
 
-por_hora = dados()
+por_hora, qualidade_base = dados()
+base_filtros = por_hora if qualidade_base.empty else qualidade_base
 
 # CSS do tema (RF06): cards de indicador como no canvas e 2 colunas em telas
 # pequenas (celular), já que o Streamlit só dá colunas de largura fixa.
@@ -64,6 +66,7 @@ st.markdown(
         background: #ffffff; border: 1px solid #ded0b8; border-radius: 14px;
         box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 1rem 1.25rem;
     }
+    [data-testid="stMetricValue"] { white-space: normal; }
     @media (max-width: 480px) {
         [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: 0.6rem; }
         [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
@@ -82,7 +85,8 @@ st.markdown(
     unsafe_allow_html=True,
 )
 st.title("Como está o transporte do Recife")
-if por_hora.empty:
+if base_filtros.empty:
+    st.button("Atualizar dados", on_click=dados.clear)
     st.warning("A camada ouro está vazia. Rode `gerar_mock` e `pipeline` e recarregue a página.")
     st.stop()
 
@@ -100,6 +104,7 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
     st.divider()
+    st.button("Atualizar dados", on_click=dados.clear)
 
     st.markdown(
         '<div style="display:flex;align-items:baseline;justify-content:space-between">'
@@ -108,17 +113,20 @@ with st.sidebar:
         "</div>",
         unsafe_allow_html=True,
     )
+    origens = [origem for origem in NOME_ORIGEM if origem in base_filtros["origem"].values]
+    origem = st.selectbox("Origem dos relatos", origens, format_func=NOME_ORIGEM.get)
+    dados_da_origem = calculos.filtrar(base_filtros, origem=origem)
     modais = st.multiselect(
         "Modal",
-        sorted(por_hora["modal"].unique()),
+        sorted(dados_da_origem["modal"].unique()),
         format_func=lambda m: calculos.NOME_MODAL.get(m, m),
         placeholder="Todos",
     )
-    opcoes_linha = calculos.filtrar(por_hora, modais=modais)
+    opcoes_linha = calculos.filtrar(dados_da_origem, modais=modais)
     linhas = st.multiselect(
         "Linha", sorted(opcoes_linha["linha_codigo"].unique()), placeholder="Todas"
     )
-    inicio, fim = por_hora["data"].min(), por_hora["data"].max()
+    inicio, fim = dados_da_origem["data"].min(), dados_da_origem["data"].max()
     periodo = st.date_input(
         "Período", value=(inicio, fim), min_value=inicio, max_value=fim, format="DD/MM/YYYY"
     )
@@ -139,18 +147,24 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
 
-periodo = periodo if isinstance(periodo, tuple) and len(periodo) == 2 else (inicio, fim)
-filtrado = calculos.filtrar(por_hora, modais, linhas, periodo, faixas)
+periodo = (periodo[0], periodo[-1]) if periodo else (inicio, fim)
+filtros = dict(modais=modais, linhas=linhas, periodo=periodo, faixas=faixas, origem=origem)
+filtrado = calculos.filtrar(por_hora, **filtros)
+qualidade_filtrada = calculos.filtrar(qualidade_base, **filtros)
 resumo = calculos.indicadores(filtrado)
 
-if resumo["so_mock"]:
+if origem == "mock":
     st.caption(
         "**DADOS MOCKADOS** — gerados por script para validar o painel. "
         "Não representam o comportamento dos passageiros."
     )
-if not resumo["relatos"]:
+else:
+    st.caption("**RELATOS REAIS** — enviados por usuários do MobiColab.")
+if filtrado.empty and qualidade_filtrada.empty:
     st.info("Nenhum relato com esses filtros. Amplie o período ou tire algum filtro.")
     st.stop()
+if filtrado.empty:
+    st.info("O recorte contém apenas relatos excluídos da análise. Consulte Qualidade dos dados.")
 
 visao, lotacao, clima, acessibilidade, qualidade = st.tabs(
     ["Visão geral", "Lotação", "Climatização", "Acessibilidade", "Qualidade dos dados"]
@@ -170,7 +184,12 @@ with visao:
         alt.Chart(por_dia, title="Relatos por dia")
         .mark_bar(color=DESTAQUE)
         .encode(
-            x=alt.X("data:T", title=None, axis=alt.Axis(format="%d/%m")),
+            x=alt.X(
+                "data:O",
+                timeUnit="yearmonthdate",
+                title=None,
+                axis=alt.Axis(format="%d/%m", labelAngle=0, labelOverlap="greedy"),
+            ),
             y=alt.Y("n_relatos:Q", title="relatos", axis=alt.Axis(format="d")),
             tooltip=[alt.Tooltip("data:T", format="%d/%m/%Y"), "n_relatos:Q"],
         )
@@ -267,7 +286,7 @@ with clima:
         help="30% ou mais de relatos de falha do ar.",
     )
     c.metric(
-        "'Quente' com ar falhando",
+        "'Quente' sem ar-condicionado",
         porcentagem(taxa_quente_ar["Sem ar"]) if taxa_quente_ar["Sem ar"] is not None else "—",
         help=(
             f"Contra {porcentagem(taxa_quente_ar['Ar funcionando'])} com ar funcionando."
@@ -309,8 +328,9 @@ with clima:
                 width="stretch",
             )
         st.caption(
-            "Só veículos climatizados com o ar informado. A taxa observada fica acima da real: "
-            "quem está com o ar quebrado relata mais. O traço é o intervalo de confiança de 95%."
+            "A taxa usa relatos de veículos climatizados com o estado do ar informado. "
+            "Na simulação, o preenchimento é mais frequente quando o ar falha. "
+            "O traço marca o intervalo de confiança de 95%."
         )
 
     calor = calculos.quente_por_temperatura_e_ar(filtrado)
@@ -353,8 +373,8 @@ with clima:
                 width="stretch",
             )
         st.caption(
-            "Sem ar, o calor de fora vira desconforto dentro do veículo; com o ar funcionando, "
-            f"quase não. Cada ponto junta os relatos daquele grau (mínimo de "
+            "Cada linha compara a proporção de relatos de quente por condição do ar. "
+            f"Cada ponto junta os relatos daquele grau (mínimo de "
             f"{calculos.MINIMO_CONFORTO})."
         )
 
@@ -465,67 +485,82 @@ with acessibilidade:
         ).properties(height=260),
         width="stretch",
     )
-    st.caption("Relato a relato: quando o veículo lota, a vaga PCD deixa de estar livre.")
+    st.caption("Proporção de vagas ocupadas entre os relatos que informaram a vaga.")
 
 # ---------- Qualidade dos dados ----------
 with qualidade:
     st.subheader("Dá para confiar nos números?")
-    diaria = dados_qualidade()
-    diaria = diaria[(diaria["data"] >= periodo[0]) & (diaria["data"] <= periodo[1])]
-    q = calculos.qualidade_no_periodo(diaria)
-    a, b, c, d = st.columns(4)
-    a.metric("Relatos recebidos", f"{q['relatos']:,}".replace(",", "."))
-    b.metric("Removidos", porcentagem(q["taxa_removidos"]))
-    c.metric("Substituídos", porcentagem(q["taxa_substituidos"]))
-    d.metric("Contestações", porcentagem(q["taxa_contestacao"]))
-    situacao = diaria.melt(
-        id_vars="data",
-        value_vars=["n_validos", "n_substituidos", "n_removidos"],
-        var_name="situacao",
-        value_name="relatos",
-    )
-    nomes = {"n_validos": "válidos", "n_substituidos": "substituídos", "n_removidos": "removidos"}
-    situacao["situacao"] = situacao["situacao"].map(nomes)
-    st.altair_chart(
-        alt.Chart(situacao, title="Relatos por dia e o que aconteceu com eles")
-        .mark_bar()
-        .encode(
-            x=alt.X("data:T", title=None, axis=alt.Axis(format="%d/%m")),
-            y=alt.Y("relatos:Q", title="relatos", axis=alt.Axis(format="d")),
-            color=alt.Color(
-                "situacao:N",
-                title=None,
-                scale=alt.Scale(
-                    domain=list(nomes.values()), range=[DESTAQUE, "#b69b72", "#b91c1c"]
+    if qualidade_base.empty:
+        st.warning(
+            "Rode `python manage.py pipeline` para gerar os dados de qualidade por faixa "
+            "e clique em Atualizar dados."
+        )
+    else:
+        q = calculos.qualidade_no_periodo(qualidade_filtrada)
+        a, b, c, d = st.columns(4)
+        a.metric("Relatos recebidos", f"{q['relatos']:,}".replace(",", "."))
+        b.metric("Removidos", porcentagem(q["taxa_removidos"]))
+        c.metric("Substituídos", porcentagem(q["taxa_substituidos"]))
+        d.metric("Contestações", porcentagem(q["taxa_contestacao"]))
+        nomes = {
+            "n_validos": "válidos",
+            "n_substituidos": "substituídos",
+            "n_removidos": "removidos",
+            "n_fora_do_dominio": "fora do padrão",
+        }
+        diaria = qualidade_filtrada.groupby("data", as_index=False)[list(nomes)].sum()
+        situacao = diaria.melt(
+            id_vars="data",
+            value_vars=list(nomes),
+            var_name="situacao",
+            value_name="relatos",
+        )
+        situacao["situacao"] = situacao["situacao"].map(nomes)
+        st.altair_chart(
+            alt.Chart(situacao, title="Relatos por dia e o que aconteceu com eles")
+            .mark_bar()
+            .encode(
+                x=alt.X(
+                    "data:O",
+                    timeUnit="yearmonthdate",
+                    title=None,
+                    axis=alt.Axis(format="%d/%m", labelAngle=0, labelOverlap="greedy"),
                 ),
-                legend=alt.Legend(orient="top"),
-            ),
-            tooltip=[alt.Tooltip("data:T", format="%d/%m/%Y"), "situacao:N", "relatos:Q"],
+                y=alt.Y("relatos:Q", title="relatos", axis=alt.Axis(format="d")),
+                color=alt.Color(
+                    "situacao:N",
+                    title=None,
+                    scale=alt.Scale(
+                        domain=list(nomes.values()), range=[DESTAQUE, "#b69b72", "#b91c1c", MARROM]
+                    ),
+                    legend=alt.Legend(orient="top"),
+                ),
+                tooltip=[alt.Tooltip("data:T", format="%d/%m/%Y"), "situacao:N", "relatos:Q"],
+            )
+            .properties(height=260),
+            width="stretch",
         )
-        .properties(height=260),
-        width="stretch",
-    )
-    st.caption(
-        "Removidos: tirados pela moderação. Substituídos: refeitos pelo próprio autor em até "
-        "10 min. Contestações: fração dos votos que dizem 'não está mais assim'. Só o filtro "
-        "de período vale nesta aba; removidos e substituídos ficam fora das outras."
-    )
+        st.caption(
+            "Cada relato entra uma vez. A remoção pela moderação tem prioridade sobre a "
+            "substituição pelo autor. Contestações são a fração de votos negativos entre "
+            "as confirmações e contestações dos relatos válidos."
+        )
 
-    with st.container(border=True):
-        st.markdown("##### Como ler esta página")
-        st.caption("O que cada número diz sobre a confiança")
-        st.markdown(
-            "- **Cobertura baixa** quer dizer que muitas linhas não têm relato: os "
-            "rankings das outras abas falam só das linhas cobertas.\n"
-            "- **Confirmação** é o sinal mais forte de que o relato bate com a "
-            "realidade.\n"
-            "- **Contestação alta** numa linha pode indicar relatos antigos ou abuso: "
-            "vale olhar a fila de moderação."
-        )
+        with st.container(border=True):
+            st.markdown("##### Como ler esta página")
+            st.caption("O que cada número diz sobre a confiança")
+            st.markdown(
+                "- **Cobertura baixa** quer dizer que muitas linhas não têm relato: os "
+                "rankings das outras abas falam só das linhas cobertas.\n"
+                "- **Confirmação** é o sinal mais forte de que o relato bate com a "
+                "realidade.\n"
+                "- **Contestação alta** numa linha pode indicar relatos antigos ou abuso: "
+                "vale olhar a fila de moderação."
+            )
 
 st.divider()
 st.caption(
     "Fonte: camada ouro do pipeline do MobiColab (`ouro.relatos_por_hora` e "
-    "`ouro.qualidade_diaria`). "
+    "`ouro.qualidade_por_faixa`). "
     "Taxas calculadas a partir das contagens somadas no filtro."
 )

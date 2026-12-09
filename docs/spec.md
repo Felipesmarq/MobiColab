@@ -235,9 +235,9 @@ A [proposta de integração e publicação](dados/05-proposta-publicacao.md) re�
 
 ### RD07 — Dashboard consolidado
 
-*Versão integrada e publicada, funcionando de ponta a ponta.*
+*Versão integrada, validada de ponta a ponta em execução local.*
 
-- Dado o link público, quando aberto, então os dados da camada ouro (mock no MVP) carregam e todos os filtros funcionam.
+- Dado o painel em execução local, quando aberto, então os dados da camada ouro carregam e todos os filtros funcionam. A publicação pública (#64) está fora do escopo desta entrega.
 - Dado o pipeline (RD03) executado, então o dashboard reflete os novos dados sem mudança de código.
 - Dado o documento de decisões visuais, então cada gráfico tem: pergunta, tipo escolhido, motivo, uso de cor — e os insights obtidos até aqui.
 

@@ -97,9 +97,10 @@ Fonte única do painel e dos notebooks (RF06, RD04). **Só agregados:** nenhuma 
 
 | Tabela | Grão | Para quê |
 | --- | --- | --- |
-| `ouro.relatos_por_hora` | dia × hora × linha × sentido × origem | Base de todos os gráficos e filtros (modal, linha, período, faixa horária). Contagens de cada valor de cada dimensão, os cruzamentos conforto × ar (H3) e vaga × lotação (H4), votos e a temperatura da hora |
+| `ouro.relatos_por_hora` | dia × hora × linha × sentido × origem | Base dos gráficos de visão geral, lotação, climatização e acessibilidade. Contagens de cada valor de cada dimensão, os cruzamentos conforto × ar (H3) e vaga × lotação (H4), votos e a temperatura da hora |
 | `ouro.taxas_por_linha` | linha × faixa horária × origem | Taxas das hipóteses: lotado (H1), ar não funcionando (H2), quente (H3) e vaga ocupada (H4) |
-| `ouro.qualidade_diaria` | dia × origem | Volume, remoções, substituições, votos, usuários ativos e cobertura de temperatura (página "Qualidade dos dados") |
+| `ouro.qualidade_diaria` | dia × origem | Volume, remoções, substituições, votos, usuários ativos e cobertura de temperatura para a EDA |
+| `ouro.qualidade_por_faixa` | dia × linha × modal × faixa horária × origem | Situações exclusivas e votos para a aba Qualidade dos dados |
 
 - **Taxas sempre com numerador e denominador.** Para outro recorte, some as contagens e divida — nunca tire média de taxas.
 - **Denominador da falha do ar:** só veículos climatizados com ar informado (funcionando + não funcionando); "sem ar" fica de fora.
@@ -157,7 +158,7 @@ Abre em <http://localhost:8501>. São cinco abas, cada uma com a pergunta que re
 | Acessibilidade | Quando a vaga PCD está ocupada? (H4) | Barras por faixa horária com a taxa de lotado, e vaga ocupada por nível de lotação |
 | Qualidade dos dados | Dá para confiar nos números? | Removidos, substituídos e contestações; relatos por dia e o que aconteceu com eles |
 
-- **Filtros:** modal, linha, período e faixa horária, na barra lateral, valem para todas as abas.
-- **Dados:** o painel lê só `ouro.relatos_por_hora`, sem nenhum relato ou usuário individual (RF06).
+- **Filtros:** origem, modal, linha, período e faixa horária valem para todas as abas. Relatos reais e simulados são exibidos em recortes separados.
+- **Dados:** o painel lê `ouro.relatos_por_hora` e `ouro.qualidade_por_faixa`. Para reconstruir a ouro, execute `python manage.py pipeline` e use **Atualizar dados** na barra lateral.
 - **Taxas:** saem das contagens somadas no filtro, nunca de média de taxas. Os cálculos ficam em `dashboard/calculos.py`, testados sem o Streamlit.
 - **Tema:** fica em `.streamlit/config.toml`, na raiz.

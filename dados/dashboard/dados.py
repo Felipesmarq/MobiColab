@@ -3,7 +3,7 @@
 import pandas as pd
 
 from dados.pipeline import banco
-from dados.pipeline.esquemas import OURO_QUALIDADE_DIARIA, OURO_RELATOS_POR_HORA
+from dados.pipeline.esquemas import OURO_QUALIDADE_POR_FAIXA, OURO_RELATOS_POR_HORA
 
 
 def carregar():
@@ -12,8 +12,8 @@ def carregar():
 
 
 def carregar_qualidade():
-    """`ouro.qualidade_diaria`, para a página de qualidade dos dados."""
-    return _numpy(banco.ler(OURO_QUALIDADE_DIARIA))
+    """Situações e votos por recorte, para a aba Qualidade dos dados."""
+    return _numpy(banco.ler(OURO_QUALIDADE_POR_FAIXA))
 
 
 def _numpy(df):

@@ -44,6 +44,6 @@ def test_climatizacao_tem_4_cards(camada_ouro):
     assert rotulos[8:12] == [
         "Ar não funcionando",
         "Linhas com falha recorrente",
-        "'Quente' com ar falhando",
+        "'Quente' sem ar-condicionado",
         "Horas acima de 31 °C",
     ]

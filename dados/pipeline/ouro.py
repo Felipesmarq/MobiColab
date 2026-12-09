@@ -9,6 +9,7 @@ identificador de relato ou de usuário. Reconstruída do zero a partir da prata.
   por linha e faixa horária, sempre com numerador e denominador.
 - `ouro.qualidade_diaria`: volume, remoções, substituições, votos e cobertura
   de temperatura por dia.
+- `ouro.qualidade_por_faixa`: situações exclusivas e votos por dia, linha e faixa.
 """
 
 import numpy as np
@@ -19,11 +20,14 @@ from . import banco
 from .esquemas import (
     CRUZAMENTOS,
     OURO_QUALIDADE_DIARIA,
+    OURO_QUALIDADE_POR_FAIXA,
     OURO_RELATOS_POR_HORA,
     OURO_TAXAS_POR_LINHA,
+    PRATA_LINHAS,
     PRATA_RELATOS,
     PRATA_RELATOS_HISTORICO,
     PRATA_TEMPERATURA,
+    SITUACOES_QUALIDADE,
 )
 from .prata import NAO_INFORMADO
 
@@ -72,12 +76,14 @@ def executar():
     por_hora = montar_relatos_por_hora(relatos, temperatura)
     taxas = montar_taxas_por_linha(por_hora)
     qualidade = montar_qualidade_diaria(historico, relatos, temperatura)
+    qualidade_por_faixa = montar_qualidade_por_faixa(historico, por_hora, banco.ler(PRATA_LINHAS))
 
     resumo = {}
     for tabela, df in (
         (OURO_RELATOS_POR_HORA, por_hora),
         (OURO_TAXAS_POR_LINHA, taxas),
         (OURO_QUALIDADE_DIARIA, qualidade),
+        (OURO_QUALIDADE_POR_FAIXA, qualidade_por_faixa),
     ):
         banco.recriar(tabela, df)
         resumo[tabela.nome] = len(df)
@@ -144,6 +150,36 @@ def taxa(numerador, denominador):
     numerador = numerador.astype(float)
     denominador = denominador.astype(float)
     return (numerador / denominador.replace(0, np.nan)).astype(float)
+
+
+def montar_qualidade_por_faixa(historico, por_hora, linhas):
+    if historico.empty:
+        return banco.vazio(OURO_QUALIDADE_POR_FAIXA)
+
+    chave = list(OURO_QUALIDADE_POR_FAIXA.chave)
+    dimensoes = linhas[["id", "codigo", "modal"]].rename(
+        columns={"id": "linha_id", "codigo": "linha_codigo"}
+    )
+    removidos = historico["removido"].astype(bool)
+    substituidos = historico["substituido"].astype(bool) & ~removidos
+    fora_do_dominio = historico["fora_do_dominio"].astype(bool) & ~(removidos | substituidos)
+    contagens = (
+        historico.assign(
+            n_relatos_total=1,
+            n_validos=historico["valido"].astype(int),
+            n_removidos=removidos.astype(int),
+            n_substituidos=substituidos.astype(int),
+            n_fora_do_dominio=fora_do_dominio.astype(int),
+        )
+        .merge(dimensoes, on="linha_id", how="left", validate="many_to_one")
+        .groupby(chave, as_index=False, dropna=False)[["n_relatos_total", *SITUACOES_QUALIDADE]]
+        .sum()
+    )
+    colunas_votos = ["n_confirmacoes", "n_contestacoes"]
+    votos = por_hora.groupby(chave, as_index=False, dropna=False)[colunas_votos].sum()
+    resultado = contagens.merge(votos, on=chave, how="left")
+    resultado[colunas_votos] = resultado[colunas_votos].fillna(0)
+    return banco.tipar(resultado, OURO_QUALIDADE_POR_FAIXA)
 
 
 def montar_qualidade_diaria(historico, relatos, temperatura):

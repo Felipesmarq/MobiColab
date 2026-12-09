@@ -138,9 +138,11 @@ def montar_linhas(linhas, linhas_paradas, paradas):
         .groupby(["linha_id", "sentido"])["eh_terminal"]
         .any()
     )
+    por_sentido = terminal.unstack("sentido").reindex(columns=Sentido.values)
     for sentido in Sentido.values:
-        por_linha = terminal.xs(sentido, level="sentido") if len(terminal) else pd.Series()
-        df[f"passa_por_terminal_{sentido}"] = df["id"].map(por_linha).fillna(False).astype(bool)
+        df[f"passa_por_terminal_{sentido}"] = (
+            df["id"].map(por_sentido[sentido]).astype("boolean").fillna(False)
+        )
     return banco.tipar(df, PRATA_LINHAS)
 
 

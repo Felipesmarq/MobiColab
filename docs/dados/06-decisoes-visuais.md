@@ -1,6 +1,6 @@
 # RD07 — Decisões visuais do painel
 
-> **Status: versão da equipe de CC, a revisar com o Design.** O checklist da seção 3 precisa da revisão da equipe de Design antes da entrega. O painel está em `dados/dashboard/` e roda com `docker compose up --build` (ver o README). Requisito: RD07 em [`docs/spec.md`](../spec.md).
+> **Status: painel consolidado para demonstração local.** O [guia de execução](../../README.md#como-rodar) sobe o site e o painel. O requisito de dados é o [RD07](../spec.md#rd07--dashboard-consolidado).
 
 O painel responde a uma pergunta por aba e lê só a camada ouro do pipeline (RD03). Os números abaixo vêm dos 28 dias de dados mockados usados na EDA, de 05/10 a 01/11/2026, com a temperatura real do INMET. **São dados mockados:** mostram que o painel recupera os padrões programados no gerador, não o comportamento dos passageiros.
 
@@ -14,9 +14,9 @@ O painel responde a uma pergunta por aba e lê só a camada ouro do pipeline (RD
 | Verde de destaque (`#1d6434`, o mesmo do site), com bege e marrom nos recortes e escalas | Cor só onde há o que destacar (pré-atenção) |
 | Vermelho para relatos removidos | Vermelho lê como alerta; usado só onde é alerta |
 | Porcentagens com eixo de 0% a 100% | Barras e linhas sem eixo cortado não exageram diferenças |
-| Uma legenda curta abaixo de cada gráfico diz como ler e qual o cuidado | O painel é público; quem abre não conhece o pipeline |
-| Aviso de **DADOS MOCKADOS** no topo sempre que os dados exibidos são mockados | Regra do RD02 |
-| Filtros na barra lateral (modal, linha, período, faixa horária) valem para todas as abas | Critério do RD05 e do RF06 |
+| Uma legenda curta abaixo de cada gráfico diz como ler e qual o cuidado | O leitor consegue interpretar o gráfico sem conhecer o pipeline |
+| Seletor de origem com identificação no topo do painel | Mantém os relatos reais e simulados em recortes distintos |
+| Filtros na barra lateral (origem, modal, linha, período e faixa horária) valem para todas as abas | Critério do RD05 e do RF06 |
 
 ## 2. Cada visualização
 
@@ -28,19 +28,17 @@ O painel responde a uma pergunta por aba e lê só a camada ouro do pipeline (RD
 | Climatização | Quando o calor pesa? (H3) | Linhas da taxa de "quente" por grau de temperatura, uma sem ar e outra com ar funcionando | Duas séries contra uma variável contínua; a distância entre as linhas é o achado | Sem ar em verde e ar funcionando em marrom médio | Sem ar, o "quente" vai de 21% a 81% entre 22 °C e 32 °C; com o ar funcionando, fica perto de 17% |
 | Acessibilidade | Quando a vaga PCD está ocupada? (H4) | Barras por faixa horária, com a linha tracejada da taxa de "lotado" | Faixas em ordem do dia; a linha mostra que vaga e lotação andam juntas | Verde, com linha em preto | De 18% na madrugada a 54–56% nos picos |
 | Acessibilidade | (mesma pergunta, relato a relato) | Barras de vaga ocupada por nível de lotação | Três categorias ordenadas; a escada é o achado | Verde em três intensidades (vazio → lotado) | Vaga ocupada em 16% dos relatos de veículo vazio, 32% de moderado e 69% de lotado (V de Cramér = 0,44) |
-| Qualidade dos dados | Dá para confiar nos números? | 4 indicadores e barras empilhadas por dia (válidos, substituídos, removidos) | Partes de um todo por dia; mostra quanto fica fora da análise e por quê | Válidos em verde, substituídos em bege escuro e removidos em vermelho | 3% removidos pela moderação, 5% substituídos pelo autor, 23% dos votos contestam |
+| Qualidade dos dados | Dá para confiar nos números? | 4 indicadores e barras empilhadas por dia (válidos, substituídos, removidos, fora do padrão) | Partes de um todo por dia; mostra quanto fica fora da análise e por quê | Válidos em verde, substituídos em bege escuro, removidos em vermelho e fora do padrão em marrom | 3% removidos pela moderação, 5% substituídos pelo autor, 23% dos votos contestam |
 
 ## 3. Checklist de design
 
-Preenchido pela equipe de CC; a coluna "Design" é da revisão com a equipe de Design.
-
-| Critério | Situação | Design |
-| --- | --- | --- |
-| **Clareza:** cada gráfico responde à pergunta do título sem precisar de explicação oral | Sim, com legenda de leitura abaixo de cada um | A revisar |
-| **Contraste:** texto e marcas legíveis no tema claro (WCAG AA) | O verde sobre branco tem contraste de 7,2:1 e o marrom sobre o bege tem 8,1:1 | A revisar |
-| **Hierarquia visual:** pergunta → gráfico → legenda; o achado em destaque | Sim; um destaque por gráfico | A revisar |
-| **Usabilidade:** filtros visíveis e que afetam tudo; funciona em tela estreita | Filtros na barra lateral; rótulos encurtados para não cortar; dica de mouse com os números | A revisar (testar em 360 px) |
-| **Coerência com o site:** mesma cor, botão de voltar ao site | Sim; "Painel" no menu do site e "Voltar para o MobiColab" no painel | A revisar com a linha visual (#69) |
+| Critério | Verificação local |
+| --- | --- |
+| **Clareza** | Cada aba traz a pergunta principal e uma legenda de leitura. O cartão de desconforto térmico distingue veículos sem ar de veículos com falha do equipamento. |
+| **Contraste** | O verde sobre branco tem contraste de 7,2:1 e o marrom sobre o bege tem 8,1:1. Percentuais e contagens complementam as cores dos gráficos. |
+| **Hierarquia** | Pergunta, indicadores, gráfico e legenda seguem essa ordem. O destaque visual usa a paleta do site. |
+| **Usabilidade** | A origem aparece acima das abas. Os filtros são compartilhados, a qualidade inclui relatos excluídos e o botão **Atualizar dados** carrega o resultado do pipeline. A aba Qualidade foi conferida a 360 px. |
+| **Coerência com o site** | O menu **Painel** abre o Streamlit e o botão **Voltar para o MobiColab** retorna ao Django. |
 
 ## 4. Insights até aqui
 
@@ -51,7 +49,10 @@ Preenchido pela equipe de CC; a coluna "Design" é da revisão com a equipe de D
 
 Todos esses achados vêm de dados mockados com os padrões programados. A versão com usuários reais segue o mesmo painel, com o filtro `origem = 'real'`.
 
-## 5. O que falta
+## 5. Integração e atualização dos dados
 
-- Revisão do Design (seção 3) e aplicação da linha visual (#69).
-- Publicação com link público (#64) e o teste de uso (#70), cujos achados voltam para este documento.
+As análises leem `ouro.relatos_por_hora`. A aba Qualidade lê `ouro.qualidade_por_faixa`, que preserva modalidade, linha, período, faixa horária e origem também para relatos excluídos das análises. O gráfico atribui cada relato a uma situação. A remoção tem prioridade sobre a substituição, que tem prioridade sobre um valor fora do padrão. A tabela `ouro.qualidade_diaria` segue disponível para reproduzir a EDA.
+
+Quando há relatos reais e simulados, o painel abre pelos reais. Trocar a origem aplica outro recorte a todas as abas. Relatos simulados aparecem com o aviso **DADOS MOCKADOS**. Horários e temperaturas mantêm as regras de preparação do RD02 e RD03.
+
+Para atualizar uma base existente, execute `python manage.py pipeline` no ambiente local e clique em **Atualizar dados** no painel. A validação com pessoas fica para o [#70](https://github.com/Felipesmarq/MobiColab/issues/70). A demonstração desta entrega usa execução local.
