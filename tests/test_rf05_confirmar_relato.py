@@ -165,3 +165,26 @@ def test_desfazer_remove_o_voto_e_libera_para_votar_de_novo(relato, usuarios, cl
     assert "Ainda est" in resposta.content.decode()
     gatilho = json.loads(resposta.headers["HX-Trigger"])
     assert gatilho["toast"]["title"] == "Voto desfeito"
+
+
+def test_voto_de_conta_apagada_durante_a_requisicao_vai_para_o_login(
+    relato, usuarios, client, monkeypatch
+):
+    """Revisão do #97: confirmar_relato levanta UsuarioNaoAutenticado se a conta some
+    no meio da requisição; isso não pode virar erro 500."""
+    from relatos import views
+    from relatos.regras import UsuarioNaoAutenticado
+
+    def conta_sumiu(*args, **kwargs):
+        raise UsuarioNaoAutenticado()
+
+    monkeypatch.setattr(views, "confirmar_relato", conta_sumiu)
+    client.force_login(usuarios[1])
+    url = reverse("votar_relato", args=[relato.pk])
+
+    resposta = client.post(url, {"ainda_vale": "true"})
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"].startswith(reverse("login"))
+
+    resposta = client.post(url, {"ainda_vale": "true"}, HTTP_HX_REQUEST="true")
+    assert resposta.headers["HX-Redirect"].startswith(reverse("login"))

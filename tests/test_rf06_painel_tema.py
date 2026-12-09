@@ -1,8 +1,9 @@
 """RF06 — tema, barra lateral e filtros do painel (issue #91).
 
 Só dá para testar o script do Streamlit sem navegador com `AppTest`; a tela em
-si (CSS, cores) foi conferida visualmente. Aqui garantimos que o script não
-quebra e que a barra lateral tem a marca, os filtros e o aviso de agregados.
+si (CSS, cores) foi conferida no navegador na revisão do #97, em 360 px. Aqui
+garantimos que o script não quebra e que a barra lateral tem a marca, os filtros
+e o aviso de agregados.
 """
 
 from datetime import date

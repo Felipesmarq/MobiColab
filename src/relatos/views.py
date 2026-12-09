@@ -256,6 +256,13 @@ def votar_relato(request, pk):
                 },
             )
         messages.error(request, mensagem)
+    except UsuarioNaoAutenticado:
+        # A conta sumiu no meio da requisição: volta ao login em vez de erro 500.
+        destino = f"{reverse('login')}?{urlencode({'next': request.get_full_path()})}"
+        if em_htmx:
+            return HttpResponse(headers={"HX-Redirect": destino})
+        messages.error(request, "Entre na sua conta para votar.")
+        return redirect(destino)
     except UsuarioBloqueado:
         mensagem = "Sua conta está bloqueada e não pode votar."
         if em_htmx:
