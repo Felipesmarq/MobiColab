@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel — Qualidade dos dados</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#1e3a8a}a:hover{color:#1e40af}
+:focus-visible{outline:2px solid #1e3a8a;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 900px; display: flex; flex-wrap: wrap; background: #fafafa; font-family: 'Geist', system-ui, sans-serif; color: #09090b">
+<div style="flex: 1 1 256px; background: #fafafa">
+<dc-import name="PainelFiltros" pagina="qualidade" linha="Todas as linhas" hint-size="100%,900px"></dc-import>
+</div>
+<div style="flex: 999 1 560px; min-width: 0; margin: 8px 8px 8px 0; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); display: flex; flex-direction: column">
+<header style="height: 56px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #e4e4e7">
+<button type="button" aria-label="Recolher barra lateral" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 8px; color: #09090b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path></svg></button>
+<span aria-hidden="true" style="width: 1px; height: 16px; background: #e4e4e7"></span>
+<nav aria-label="Trilha" style="display: flex; align-items: center; gap: 6px; font-size: 14px"><span style="color: #71717a">Painel</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg><span aria-current="page" style="font-weight: 500">Qualidade dos dados</span></nav>
+<span style="margin-left: auto; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 6px; border: 1px solid #e4e4e7; color: #09090b">Dados fictícios</span>
+</header>
+<main style="padding: 24px 24px 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -0.03em">Dá para confiar nos números?</h1>
+<p style="margin: 0; font-size: 14px; color: #71717a">Ônibus, BRT e Metrô · Todas as linhas · Últimos 7 dias · 05h–23h</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px"><span style="font-size: 14px; color: #71717a">Cobertura</span></div><span style="font-size: 30px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">45%</span><span style="font-size: 13px; color: #71717a">linhas com relato em 24 h</span></div>
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px"><span style="font-size: 14px; color: #71717a">Relatos confirmados</span></div><span style="font-size: 30px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">37%</span><span style="font-size: 13px; color: #71717a">por ao menos 1 passageiro</span></div>
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px"><span style="font-size: 14px; color: #71717a">Relatos contestados</span></div><span style="font-size: 30px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">9%</span><span style="font-size: 13px; color: #71717a">“Não está mais assim”</span></div>
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px"><span style="font-size: 14px; color: #71717a">Removidos na moderação</span></div><span style="font-size: 30px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">0,6%</span><span style="font-size: 13px; color: #71717a">29 relatos no período</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px">
+<section style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 24px 24px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em">Retorno dos passageiros por dia</h2><span style="font-size: 14px; color: #71717a">Relatos enviados, divididos pelo que aconteceu depois</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: #09090b"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #1e3a8a;"></span>Confirmados</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #d4d4d8;"></span>Sem retorno</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #c2410c;"></span>Contestados</span></div>
+<figure role="img" aria-label="Barras empilhadas por dia. Qua: 612 relatos, 251 confirmados, 55 contestados; Qui: 655 relatos, 240 confirmados, 62 contestados; Sex: 731 relatos, 262 confirmados, 71 contestados; Sáb: 402 relatos, 118 confirmados, 40 contestados; Dom: 310 relatos, 96 confirmados, 28 contestados; Seg: 702 relatos, 275 confirmados, 66 contestados; Ter: 688 relatos, 268 confirmados, 61 contestados" style="margin: 0; display: flex; flex-direction: column; gap: 8px">
+<div style="height: 220px; display: flex; align-items: flex-end; gap: 14px; border-bottom: 1px solid #e4e4e7">
+<div style="flex: 1; min-width: 0; height: 76%; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px"><span style="flex: 55 1 0; background: #c2410c; border-radius: 4px 4px 0 0"></span><span style="flex: 306 1 0; background: #d4d4d8"></span><span style="flex: 251 1 0; background: #1e3a8a"></span></div>
+<div style="flex: 1; min-width: 0; height: 81%; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px"><span style="flex: 62 1 0; background: #c2410c; border-radius: 4px 4px 0 0"></span><span style="flex: 353 1 0; background: #d4d4d8"></span><span style="flex: 240 1 0; background: #1e3a8a"></span></div>
+<div style="flex: 1; min-width: 0; height: 91%; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px"><span style="flex: 71 1 0; background: #c2410c; border-radius: 4px 4px 0 0"></span><span style="flex: 398 1 0; background: #d4d4d8"></span><span style="flex: 262 1 0; background: #1e3a8a"></span></div>
+<div style="flex: 1; min-width: 0; height: 50%; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px"><span style="flex: 40 1 0; background: #c2410c; border-radius: 4px 4px 0 0"></span><span style="flex: 244 1 0; background: #d4d4d8"></span><span style="flex: 118 1 0; background: #1e3a8a"></span></div>
+<div style="flex: 1; min-width: 0; height: 38%; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px"><span style="flex: 28 1 0; background: #c2410c; border-radius: 4px 4px 0 0"></span><span style="flex: 186 1 0; background: #d4d4d8"></span><span style="flex: 96 1 0; background: #1e3a8a"></span></div>
+<div style="flex: 1; min-width: 0; height: 87%; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px"><span style="flex: 66 1 0; background: #c2410c; border-radius: 4px 4px 0 0"></span><span style="flex: 361 1 0; background: #d4d4d8"></span><span style="flex: 275 1 0; background: #1e3a8a"></span></div>
+<div style="flex: 1; min-width: 0; height: 86%; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px"><span style="flex: 61 1 0; background: #c2410c; border-radius: 4px 4px 0 0"></span><span style="flex: 359 1 0; background: #d4d4d8"></span><span style="flex: 268 1 0; background: #1e3a8a"></span></div>
+</div>
+<div aria-hidden="true" style="display: flex; gap: 14px"><span style="flex: 1; min-width: 0; text-align: center; font-size: 12px; color: #71717a">Qua</span><span style="flex: 1; min-width: 0; text-align: center; font-size: 12px; color: #71717a">Qui</span><span style="flex: 1; min-width: 0; text-align: center; font-size: 12px; color: #71717a">Sex</span><span style="flex: 1; min-width: 0; text-align: center; font-size: 12px; color: #71717a">Sáb</span><span style="flex: 1; min-width: 0; text-align: center; font-size: 12px; color: #71717a">Dom</span><span style="flex: 1; min-width: 0; text-align: center; font-size: 12px; color: #71717a">Seg</span><span style="flex: 1; min-width: 0; text-align: center; font-size: 12px; color: #71717a">Ter</span></div>
+</figure>
+</section>
+<section style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 24px 24px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em">Como ler esta página</h2><span style="font-size: 14px; color: #71717a">O que cada número diz sobre a confiança</span></div>
+<ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.55; color: #09090b">
+<li><span style="font-weight: 500">Cobertura baixa</span> quer dizer que muitas linhas não têm relato: os rankings das outras páginas falam só das linhas cobertas.</li>
+<li><span style="font-weight: 500">Confirmação</span> é o sinal mais forte de que o relato bate com a realidade.</li>
+<li><span style="font-weight: 500">Contestação alta</span> numa linha pode indicar relatos antigos ou abuso: vale olhar a fila de moderação.</li>
+<li>Limite para mostrar um número como confiável: <span style="font-weight: 500">[DEFINIR com a equipe]</span>.</li>
+</ul>
+</section>
+</div>
+<section style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 24px 24px 8px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em">Cobertura por modal</h2><span style="font-size: 14px; color: #71717a">Período filtrado</span></div>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 640px; font-size: 14px; font-variant-numeric: tabular-nums">
+<thead><tr><th scope="col" style="width: 20%; text-align: left; padding: 0 12px; height: 40px; font-size: 13px; font-weight: 500; color: #71717a; border-bottom: 1px solid #e4e4e7">Modal</th><th scope="col" style="width: 16%; text-align: right; padding: 0 12px; height: 40px; font-size: 13px; font-weight: 500; color: #71717a; border-bottom: 1px solid #e4e4e7">Linhas</th><th scope="col" style="width: 16%; text-align: right; padding: 0 12px; height: 40px; font-size: 13px; font-weight: 500; color: #71717a; border-bottom: 1px solid #e4e4e7">Com relato</th><th scope="col" style="width: 16%; text-align: right; padding: 0 12px; height: 40px; font-size: 13px; font-weight: 500; color: #71717a; border-bottom: 1px solid #e4e4e7">Relatos/linha/dia</th><th scope="col" style="width: 16%; text-align: right; padding: 0 12px; height: 40px; font-size: 13px; font-weight: 500; color: #71717a; border-bottom: 1px solid #e4e4e7">Confirmados</th><th scope="col" style="width: 16%; text-align: right; padding: 0 12px; height: 40px; font-size: 13px; font-weight: 500; color: #71717a; border-bottom: 1px solid #e4e4e7">Contestados</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align: left; font-weight: 500; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">Ônibus</th><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">370</td><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">151</td><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">2,1</td><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">36%</td><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">9%</td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 500; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">BRT</th><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">6</td><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">6</td><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">14,8</td><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">41%</td><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">8%</td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 500; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">Metrô</th><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">36</td><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">29</td><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">4,6</td><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">39%</td><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">11%</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -86,3 +86,50 @@ def test_status_da_linha_nao_exige_login(client):
     )
 
     assert client.get(reverse("linha_status", args=[linha.pk])).status_code == 200
+
+
+def test_pagina_cadastro_tem_formulario_htmx(client):
+    pagina = client.get(reverse("cadastro")).content.decode()
+
+    assert 'id="formulario-cadastro"' in pagina
+    assert "hx-post=" in pagina
+    assert '"timeout"' in pagina
+    assert 'id="erro-rede"' in pagina
+    assert "js/cadastro.js" in pagina
+    assert reverse("login") in pagina
+
+
+def test_cadastro_com_erros_mostra_resumo_e_aria_invalid(client):
+    # E-mail repetido + senha curta: dois campos com erro ao mesmo tempo
+    # (password1 isolado não é validado pelo UserCreationForm, só password2).
+    get_user_model().objects.create_user(email="passageira@exemplo.com", password="x")
+
+    resposta = client.post(
+        reverse("cadastro"),
+        {"email": "passageira@exemplo.com", "password1": "1234567", "password2": "1234567"},
+    )
+    pagina = resposta.content.decode()
+
+    assert resposta.status_code == 200
+    assert "Corrija 2 campos para continuar" in pagina
+    assert 'href="#id_email"' in pagina
+    assert 'href="#id_password2"' in pagina
+    assert 'aria-invalid="true"' in pagina
+    assert get_user_model().objects.count() == 1
+
+
+def test_cadastro_bem_sucedido_mostra_toast_conta_criada(client):
+    resposta = client.post(
+        reverse("cadastro"),
+        {
+            "email": "passageira@exemplo.com",
+            "password1": "senha-forte-12345",
+            "password2": "senha-forte-12345",
+        },
+        follow=True,
+    )
+    pagina = resposta.content.decode()
+
+    assert resposta.status_code == 200
+    assert 'id="mensagens-django"' in pagina
+    assert "Conta criada" in pagina

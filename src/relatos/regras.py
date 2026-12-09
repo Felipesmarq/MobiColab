@@ -156,6 +156,18 @@ def confirmar_relato(usuario, relato: Relato, ainda_vale: bool) -> Confirmacao:
         return confirmacao
 
 
+def desfazer_voto(usuario, relato: Relato) -> None:
+    """Remove o voto do usuário num relato, liberando-o para votar de novo (RF05)."""
+    if usuario is None or not usuario.is_authenticated:
+        raise UsuarioNaoAutenticado()
+    if not isinstance(relato, Relato) or not relato.pk:
+        raise RelatoInvalido({"relato": ["Relato não encontrado."]})
+
+    apagadas, _ = Confirmacao.objects.filter(relato_id=relato.pk, usuario=usuario).delete()
+    if apagadas:
+        _apagar_status_em_cache(relato.linha_id, relato.sentido)
+
+
 def remover_relato(relato: Relato, moderador, motivo: str) -> Relato:
     """Remove um relato por moderação (RF07, RN07): soft delete com quando, quem e por quê.
 

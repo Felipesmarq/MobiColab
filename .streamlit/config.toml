@@ -3,6 +3,10 @@
 [theme]
 base = "light"
 primaryColor = "#1e3a8a"
+backgroundColor = "#fafafa"
+secondaryBackgroundColor = "#f4f4f5"
+borderColor = "#e4e4e7"
+font = "Geist:https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap"
 
 [browser]
 gatherUsageStats = false

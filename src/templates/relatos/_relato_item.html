@@ -1,0 +1,54 @@
+<article id="relato-{{ item.relato.pk }}" data-cartao-relato class="flex flex-col gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 shadow-xs">
+  <div class="flex items-center justify-between gap-2">
+    <span class="flex items-center gap-1.5 text-sm font-medium">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-[var(--muted-foreground)]"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+      {{ item.relato.criado_em|timesince }} atrás
+    </span>
+    {% if item.relato.usuario_id == user.pk %}
+      <span class="badge" data-variant="primary">Seu relato</span>
+    {% elif item.relato.prefixo_veiculo %}
+      <span class="text-[13px] text-[var(--muted-foreground)]">{{ item.relato.prefixo_veiculo }}</span>
+    {% endif %}
+  </div>
+  <div class="flex flex-wrap gap-1.5">
+    {% for chip in item.chips %}
+      <span class="badge" data-variant="outline">
+        <span class="chip-ponto mr-1.5 inline-block h-2 w-2 rounded-full" data-tom="{{ chip.tom }}"></span>{{ chip.texto }}
+      </span>
+    {% endfor %}
+  </div>
+  {% if user.is_authenticated %}
+    {% if item.relato.usuario_id == user.pk %}
+      <p class="text-[13px] text-[var(--muted-foreground)]">Outros passageiros confirmam ou contestam o seu relato.</p>
+    {% elif item.voto is not None %}
+      <div class="flex min-h-11 items-center justify-between gap-2 rounded-lg bg-[var(--muted)] px-3">
+        <span class="flex items-center gap-2 text-sm font-medium text-[var(--primary)]">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+          {% if item.voto %}Você confirmou. Obrigado!{% else %}Você contestou. Obrigado!{% endif %}
+        </span>
+        <form method="post" action="{% url 'votar_relato' item.relato.pk %}" data-formulario-voto
+              hx-post="{% url 'votar_relato' item.relato.pk %}" hx-target="closest article" hx-swap="outerHTML">
+          {% csrf_token %}<input type="hidden" name="ainda_vale" value="desfazer">
+          <button type="submit" class="btn" data-variant="ghost" data-size="sm">Desfazer</button>
+        </form>
+      </div>
+    {% else %}
+      <p data-erro-voto hidden role="alert" class="m-0 flex items-center gap-1.5 text-[13px] font-medium text-[var(--destructive)]">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+        Não foi enviado: sem conexão. Toque de novo para tentar.
+      </p>
+      <div class="grid grid-cols-2 gap-2">
+        <form method="post" action="{% url 'votar_relato' item.relato.pk %}" data-formulario-voto
+              hx-post="{% url 'votar_relato' item.relato.pk %}" hx-target="closest article" hx-swap="outerHTML">
+          {% csrf_token %}<input type="hidden" name="ainda_vale" value="true">
+          <button type="submit" class="btn w-full" data-variant="outline" data-size="default">Ainda está assim</button>
+        </form>
+        <form method="post" action="{% url 'votar_relato' item.relato.pk %}" data-formulario-voto
+              hx-post="{% url 'votar_relato' item.relato.pk %}" hx-target="closest article" hx-swap="outerHTML">
+          {% csrf_token %}<input type="hidden" name="ainda_vale" value="false">
+          <button type="submit" class="btn w-full" data-variant="outline" data-size="default">Não está mais assim</button>
+        </form>
+      </div>
+    {% endif %}
+  {% endif %}
+</article>

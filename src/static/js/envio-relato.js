@@ -23,8 +23,13 @@
   function avisar(formulario, texto) {
     var aviso = formulario.querySelector("#erro-envio");
     if (!aviso) return;
-    aviso.textContent = texto || "";
+    var corpo = aviso.querySelector("[data-texto-erro-envio]");
+    if (corpo) corpo.textContent = texto || "";
     aviso.hidden = !texto;
+    if (texto) {
+      var rotulo = formulario.querySelector("[data-rotulo-padrao]");
+      if (rotulo) rotulo.textContent = "Tentar novamente";
+    }
   }
 
   Object.keys(MENSAGENS).forEach(function (nome) {
@@ -39,14 +44,15 @@
     if (formulario) avisar(formulario, "");
   });
 
-  // Se a sessão expirou, a resposta é a página de login, que não tem o
-  // formulário: em vez de trocar o formulário por nada, abre a página inteira
-  // (o login volta ao formulário depois, RF01).
+  // Se a sessão expirou, a resposta é a página de login, que não tem
+  // "tela-relato": em vez de trocar o formulário por nada, abre a página
+  // inteira (o login volta ao formulário depois, RF01). Sucesso e erros de
+  // validação, por outro lado, sempre devolvem "tela-relato" (RF03).
   document.body.addEventListener("htmx:beforeSwap", function (evento) {
     var formulario = formularioDo(evento);
     if (!formulario || evento.detail.isError) return;
     var resposta = evento.detail.serverResponse || "";
-    if (resposta.indexOf('id="formulario-relato"') === -1) {
+    if (resposta.indexOf('id="tela-relato"') === -1) {
       evento.detail.shouldSwap = false;
       window.location.assign(evento.detail.xhr.responseURL || window.location.href);
     }

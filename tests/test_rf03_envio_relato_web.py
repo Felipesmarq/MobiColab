@@ -43,12 +43,12 @@ def test_envia_relato_com_lotacao_e_opcionais_vazios(linha, usuario, client):
     )
 
     relato = Relato.objects.get()
-    assert resposta.status_code == 302
-    assert resposta.headers["Location"] == f"{reverse('linha_status', args=[linha.pk])}?sentido=ida"
+    assert resposta.status_code == 200
     assert relato.sentido == Sentido.IDA
     assert relato.lotacao == Lotacao.LOTADO
     assert relato.conforto_termico == ""
-    assert b"Obrigado por colaborar" in client.get(resposta.headers["Location"]).content
+    assert b"Obrigado por colaborar" in resposta.content
+    assert "Lotado" in resposta.content.decode()
 
 
 def test_tenta_enviar_novamente_na_janela_substitui_relato(linha, usuario, client):
@@ -61,9 +61,9 @@ def test_tenta_enviar_novamente_na_janela_substitui_relato(linha, usuario, clien
 
     anterior, novo = Relato.objects.order_by("criado_em")
     anterior.refresh_from_db()
-    assert resposta.status_code == 302
+    assert resposta.status_code == 200
     assert anterior.substituido_por == novo
-    assert b"Relato atualizado" in client.get(resposta.headers["Location"]).content
+    assert "Isso atualizou o relato" in resposta.content.decode()
 
 
 def test_recusa_lotacao_invalida_sem_criar_relato(linha, usuario, client):
@@ -77,6 +77,30 @@ def test_recusa_lotacao_invalida_sem_criar_relato(linha, usuario, client):
     assert resposta.status_code == 200
     assert not Relato.objects.exists()
     assert "lotacao" in resposta.context["formulario"].errors
+
+
+def test_recusa_envio_sem_lotacao_com_mensagem_especifica(linha, usuario, client):
+    client.force_login(usuario)
+
+    resposta = client.post(
+        reverse("enviar_relato", args=[linha.pk]), {"sentido": "ida", "lotacao": ""}
+    )
+
+    assert resposta.status_code == 200
+    assert not Relato.objects.exists()
+    assert "Escolha a lotação para enviar." in resposta.content.decode()
+
+
+def test_formulario_usa_toggle_group_e_mostra_rotulo_de_envio(linha, usuario, client):
+    client.force_login(usuario)
+
+    pagina = client.get(reverse("enviar_relato", args=[linha.pk])).content.decode()
+
+    assert "<select" not in pagina
+    assert 'type="radio"' in pagina
+    assert "Obrigatório" in pagina
+    assert "Enviando…" in pagina
+    assert "aria-busy" in pagina
 
 
 def test_api_de_envio_exige_login_e_retorna_relato_criado(linha, usuario, client):

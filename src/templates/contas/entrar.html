@@ -1,33 +1,76 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block titulo %}Entrar{% endblock %}
 
 {% block conteudo %}
-<h1 class="text-2xl font-bold">Entrar</h1>
-<p class="mt-2 text-slate-700">Entre para enviar ou confirmar relatos.</p>
-<form method="post" class="mt-6 space-y-4">
+<form id="formulario-entrar" method="post" action="{% url 'login' %}" class="card"
+      hx-post="{{ request.path }}" hx-target="this" hx-select="#formulario-entrar"
+      hx-swap="outerHTML" hx-disabled-elt="find button[type=submit]"
+      hx-request='{"timeout": 15000}'>
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ next }}">
-  {% if form.non_field_errors %}
-    <p class="rounded border border-red-700 bg-white p-3 text-red-700" role="alert">
-      E-mail ou senha inválidos.
-    </p>
-  {% endif %}
-  <div>
-    <label for="{{ form.username.id_for_label }}" class="block font-semibold">E-mail</label>
-    <input id="{{ form.username.id_for_label }}" name="{{ form.username.html_name }}" type="email"
-           autocomplete="email" required
-           class="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2">
+  <header>
+    <h1>Entrar</h1>
+    <p>Entre para enviar relatos e confirmar os de outros passageiros. Para só consultar, não precisa.</p>
+  </header>
+  <div class="flex flex-col gap-4">
+    <div id="erro-rede" role="alert" class="alert" data-variant="destructive" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 20h.01"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path>
+        <path d="M5 12.859a10 10 0 0 1 5.17-2.69"></path>
+        <path d="M19 12.859a10 10 0 0 0-2.007-1.523"></path>
+        <path d="M2 8.82a15 15 0 0 1 4.177-2.643"></path>
+        <path d="M22 8.82a15 15 0 0 0-11.288-3.764"></path><path d="m2 2 20 20"></path>
+      </svg>
+      <strong data-title>Sem conexão</strong>
+      <span>Não conseguimos falar com o servidor. Seu e-mail continua preenchido; tente de novo.</span>
+    </div>
+    {% if form.non_field_errors %}
+      <div role="alert" class="alert" data-variant="destructive">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path>
+        </svg>
+        <strong data-title>E-mail ou senha inválidos.</strong>
+      </div>
+    {% endif %}
+    <div class="flex flex-col gap-1.5">
+      <label for="{{ form.username.id_for_label }}" class="label">E-mail</label>
+      <input id="{{ form.username.id_for_label }}" name="{{ form.username.html_name }}" type="email"
+             class="input" autocomplete="email" required
+             value="{{ form.username.value|default:'' }}">
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label for="{{ form.password.id_for_label }}" class="label">Senha</label>
+      <div class="relative">
+        <input id="{{ form.password.id_for_label }}" name="{{ form.password.html_name }}" type="password"
+               class="input pe-[88px]" autocomplete="current-password" required>
+        <button type="button" class="btn absolute top-1/2 right-1 -translate-y-1/2" data-variant="ghost"
+                data-size="sm" data-alternar-senha aria-controls="{{ form.password.id_for_label }}"
+                aria-pressed="false">
+          Mostrar
+        </button>
+      </div>
+    </div>
   </div>
-  <div>
-    <label for="{{ form.password.id_for_label }}" class="block font-semibold">Senha</label>
-    <input id="{{ form.password.id_for_label }}" name="{{ form.password.html_name }}" type="password"
-           autocomplete="current-password" required
-           class="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2">
-  </div>
-  <button type="submit" class="min-h-12 w-full rounded bg-blue-900 px-4 py-2 font-semibold text-white">
-    Entrar
-  </button>
+  <footer class="flex-col items-stretch gap-5">
+    <button type="submit" class="btn w-full" data-variant="primary" data-size="xl">
+      <span data-rotulo-padrao>Entrar</span>
+      <span data-rotulo-carregando class="hidden items-center gap-2">
+        <svg class="mc-gira" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+        </svg>
+        Entrando…
+      </span>
+    </button>
+    <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+      <span class="h-px flex-1 bg-[var(--border)]"></span>ou<span class="h-px flex-1 bg-[var(--border)]"></span>
+    </div>
+    <a href="{% url 'cadastro' %}" class="btn w-full" data-variant="outline" data-size="xl">Criar conta grátis</a>
+  </footer>
 </form>
-<p class="mt-4 text-slate-700">Ainda não tem conta? <a class="text-blue-900 underline" href="{% url 'cadastro' %}">Cadastre-se</a>.</p>
+<script src="{% static 'js/entrar.js' %}" defer></script>
 {% endblock %}

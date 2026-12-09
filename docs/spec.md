@@ -99,6 +99,7 @@ Sete requisitos funcionais (RF) cobrem o produto e onze requisitos de dados (RD)
 - Dado um relato válido de outro usuário, quando toco em "Ainda está assim", então a confirmação é registrada e renova o peso do relato.
 - Dado um relato válido, quando toco em "Não está mais assim", então o peso do relato cai e posso enviar meu próprio relato.
 - Dado um relato meu, quando tento confirmá-lo, então a ação não é oferecida.
+- Dado um voto que acabei de dar, quando toco em "Desfazer", então o voto é apagado e posso votar de novo (RN06 continua: um voto por pessoa por relato).
 
 ### RF06 — Painel de dados
 

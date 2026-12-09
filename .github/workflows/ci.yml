@@ -39,7 +39,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - run: uv sync --frozen
+      # O grupo dashboard traz o Streamlit, que os testes do painel (RF06) importam.
+      - run: uv sync --frozen --group dashboard
       - name: Migrations em dia
         run: uv run python manage.py makemigrations --check --dry-run
       - name: Pytest com cobertura

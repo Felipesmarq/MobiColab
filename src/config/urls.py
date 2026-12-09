@@ -1,6 +1,8 @@
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.http import JsonResponse
+from django.shortcuts import render
 from django.urls import path
 
 from contas.views import cadastro
@@ -13,6 +15,21 @@ from transporte.views import inicio
 def saude(request):
     """Usado pelo healthcheck do Compose e para conferir que o app subiu."""
     return JsonResponse({"status": "ok"})
+
+
+def componentes(request):
+    """Catálogo dos componentes compartilhados (issue #84), só em DEBUG."""
+    tokens = [
+        ("primary", "--primary"),
+        ("foreground", "--foreground"),
+        ("muted-fg", "--muted-foreground"),
+        ("muted", "--muted"),
+        ("border", "--border"),
+        ("destructive", "--destructive"),
+        ("problema", "--problema"),
+        ("atencao", "--atencao"),
+    ]
+    return render(request, "componentes/catalogo.html", {"tokens": tokens})
 
 
 urlpatterns = [
@@ -36,3 +53,6 @@ urlpatterns = [
     path("api/relatos/", EnvioRelatoApi.as_view(), name="api_relatos"),
     path("api/relatos/<int:pk>/confirmacoes/", ConfirmacaoApi.as_view(), name="api_confirmacoes"),
 ]
+
+if settings.DEBUG:
+    urlpatterns.append(path("_componentes/", componentes, name="componentes"))

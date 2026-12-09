@@ -1,0 +1,32 @@
+<fieldset class="m-0 flex flex-col gap-2 border-0 p-0">
+  <legend class="mb-1 flex items-center gap-2 p-0 text-[15px] font-semibold">
+    {{ campo.label }}
+    {% if obrigatorio %}
+      <span class="badge" data-variant="secondary">Obrigatório</span>
+    {% else %}
+      <span class="text-[13px] font-normal text-[var(--muted-foreground)]">opcional</span>
+    {% endif %}
+  </legend>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(84px,1fr))] gap-2">
+    {% for opcao in campo %}
+      <label for="{{ opcao.id_for_label }}"
+             class="flex min-h-[60px] flex-col items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-1.5 py-2 text-center text-sm font-medium shadow-xs has-[:checked]:border-2 has-[:checked]:border-[var(--primary)] has-[:checked]:text-[var(--primary)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--ring)] has-[:focus-visible]:outline-offset-2">
+        {{ opcao.tag }}
+        {% if com_medidor %}
+          <span aria-hidden="true" class="flex gap-0.5">
+            {% for i in "123" %}
+              <span class="h-[5px] w-2 rounded-full bg-current" style="opacity: {% if forloop.counter <= forloop.parentloop.counter %}1{% else %}0.25{% endif %};"></span>
+            {% endfor %}
+          </span>
+        {% endif %}
+        <span>{{ opcao.choice_label }}</span>
+      </label>
+    {% endfor %}
+  </div>
+  {% for erro in campo.errors %}
+    <p role="alert" class="m-0 flex items-center gap-1.5 text-[13px] font-medium text-[var(--destructive)]">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+      {{ erro }}
+    </p>
+  {% endfor %}
+</fieldset>

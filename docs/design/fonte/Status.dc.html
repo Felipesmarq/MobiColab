@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>MobiColab — Status da linha 060</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fafafa}
+a{color:#1e3a8a}a:hover{color:#1e40af}
+:focus-visible{outline:2px solid #1e3a8a;outline-offset:2px}
+@keyframes mc-pulso{50%{opacity:.5}}
+.mc-sk{animation:mc-pulso 2s cubic-bezier(.4,0,.6,1) infinite}
+@keyframes mc-gira{to{transform:rotate(360deg)}}
+.mc-gira{animation:mc-gira 0.9s linear infinite}
+</style>
+</helmet>
+<div style="width: 390px; height: {{ alturaPx }}; position: relative; overflow: hidden; background: #fafafa; font-family: 'Geist', system-ui, sans-serif; color: #09090b">
+<dc-import name="Header" logado="{{ logado }}" hint-size="390px,64px"></dc-import>
+<main style="padding: 12px 16px 100px; display: flex; flex-direction: column; gap: 20px">
+<a href="Main.dc.html" style="align-self: flex-start; height: 44px; padding: 0 10px; margin-left: -10px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: #09090b; border-radius: 8px; text-decoration: none">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+Buscar outra linha</a>
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="flex: 0 0 auto; min-width: 52px; height: 52px; border-radius: 10px; background: #1e3a8a; color: #fafafa; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600">060</span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -0.025em">Casa Amarela</h1>
+<p style="margin: 0; font-size: 14px; color: #71717a">Ônibus · Linha 060</p>
+</div>
+</div>
+<div role="tablist" aria-label="Sentido da viagem" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: #f4f4f5; border-radius: 10px">
+<button type="button" role="tab" aria-selected="{{ idaSel }}" onClick="{{ irIda }}" style="{{ idaEstilo }}"><span style="font-size: 12px; font-weight: 400">Ida</span><span>→ Centro (Derby)</span></button>
+<button type="button" role="tab" aria-selected="{{ voltaSel }}" onClick="{{ irVolta }}" style="{{ voltaEstilo }}"><span style="font-size: 12px; font-weight: 400">Volta</span><span>→ Casa Amarela</span></button>
+</div>
+<section aria-labelledby="agora-titulo" aria-busy="{{ ocupado }}" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 id="agora-titulo" style="margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em">Agora, sentido {{ destino }}</h2>
+<p style="margin: 0; font-size: 13px; color: #71717a">O que mais aparece nos relatos recentes.</p>
+</div>
+<sc-if value="{{ erroCarga }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; background: #ffffff; border: 1px solid #fca5a5; border-radius: 10px">
+<div style="display: flex; gap: 10px; color: #b91c1c">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px"><path d="M12 20h.01"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path><path d="M5 12.859a10 10 0 0 1 5.17-2.69"></path><path d="M19 12.859a10 10 0 0 0-2.007-1.523"></path><path d="M2 8.82a15 15 0 0 1 4.177-2.643"></path><path d="M22 8.82a15 15 0 0 0-11.288-3.764"></path><path d="m2 2 20 20"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 600">Não foi possível carregar o status</span>
+<span style="font-size: 14px; line-height: 1.45; color: #7f1d1d">A conexão caiu antes de os dados chegarem. Nada foi perdido: é só tentar de novo.</span>
+</div>
+</div>
+<button type="button" onClick="{{ recarregar }}" style="align-self: flex-start; height: 44px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; font-weight: 500; color: #09090b; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg>
+Tentar de novo</button>
+</div>
+</sc-if>
+<sc-if value="{{ carregando }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{ quatro }}" as="k" hint-placeholder-count="4">
+<div style="height: 140px; box-sizing: border-box; padding: 14px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; display: flex; flex-direction: column; gap: 12px">
+<span style="display: flex; align-items: center; gap: 8px"><span class="mc-sk" style="width: 32px; height: 32px; border-radius: 8px; background: #e4e4e7"></span><span class="mc-sk" style="width: 70px; height: 12px; border-radius: 6px; background: #f4f4f5"></span></span>
+<span class="mc-sk" style="width: 80%; height: 20px; border-radius: 6px; background: #e4e4e7"></span>
+<span class="mc-sk" style="margin-top: auto; width: 60%; height: 12px; border-radius: 6px; background: #f4f4f5"></span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ temCards }}" hint-placeholder-val="{{ true }}">
+<div aria-live="polite" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<article style="{{ d.lot.card }}">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="width: 32px; height: 32px; border-radius: 8px; background: #f4f4f5; color: #18181b; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+<h3 style="margin: 0; font-size: 13px; font-weight: 500; color: #52525b">Lotação</h3>
+</div>
+<p style="{{ d.lot.valorEstilo }}">{{ d.lot.valor }}</p>
+<sc-if value="{{ d.lot.medidor }}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="display: flex; gap: 4px"><span style="{{ d.lot.s1 }}"></span><span style="{{ d.lot.s2 }}"></span><span style="{{ d.lot.s3 }}"></span></div>
+</sc-if>
+<p style="margin: 0; margin-top: auto; font-size: 12px; line-height: 1.35; color: #71717a">{{ d.lot.meta }}</p>
+</article>
+<article style="{{ d.temp.card }}">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="width: 32px; height: 32px; border-radius: 8px; background: #f4f4f5; color: #18181b; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"></path></svg></span>
+<h3 style="margin: 0; font-size: 13px; font-weight: 500; color: #52525b">Conforto térmico</h3>
+</div>
+<p style="{{ d.temp.valorEstilo }}">{{ d.temp.valor }}</p>
+<p style="margin: 0; margin-top: auto; font-size: 12px; line-height: 1.35; color: #71717a">{{ d.temp.meta }}</p>
+</article>
+<article style="{{ d.ar.card }}">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="width: 32px; height: 32px; border-radius: 8px; background: #f4f4f5; color: #18181b; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20"></path><path d="M12 2v20"></path><path d="m20 16-4-4 4-4"></path><path d="m4 8 4 4-4 4"></path><path d="m16 4-4 4-4-4"></path><path d="m8 20 4-4 4 4"></path></svg></span>
+<h3 style="margin: 0; font-size: 13px; font-weight: 500; color: #52525b">Ar-condicionado</h3>
+</div>
+<p style="{{ d.ar.valorEstilo }}">{{ d.ar.valor }}</p>
+<p style="margin: 0; margin-top: auto; font-size: 12px; line-height: 1.35; color: #71717a">{{ d.ar.meta }}</p>
+</article>
+<article style="{{ d.pcd.card }}">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="width: 32px; height: 32px; border-radius: 8px; background: #f4f4f5; color: #18181b; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="4" r="1"></circle><path d="m18 19 1-7-6 1"></path><path d="m5 8 3-3 5.5 3-2.36 3.5"></path><path d="M4.24 14.5a5 5 0 0 0 6.88 6"></path><path d="M13.76 17.5a5 5 0 0 0-6.88-6"></path></svg></span>
+<h3 style="margin: 0; font-size: 13px; font-weight: 500; color: #52525b">Vaga PCD</h3>
+</div>
+<p style="{{ d.pcd.valorEstilo }}">{{ d.pcd.valor }}</p>
+<p style="margin: 0; margin-top: auto; font-size: 12px; line-height: 1.35; color: #71717a">{{ d.pcd.meta }}</p>
+</article>
+</div>
+</sc-if>
+</section>
+<sc-if value="{{ ctaLogado }}" hint-placeholder-val="{{ true }}">
+<a href="Relatar.dc.html" style="height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #1e3a8a; color: #fafafa; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); font-size: 16px; font-weight: 500; text-decoration: none">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg>
+Enviar relato</a>
+</sc-if>
+<sc-if value="{{ ctaVisitante }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<a href="Entrar.dc.html" style="height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #1e3a8a; color: #fafafa; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); font-size: 16px; font-weight: 500; text-decoration: none">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><path d="m10 17 5-5-5-5"></path><path d="M15 12H3"></path></svg>
+Entrar para enviar relato</a>
+<p style="margin: 0; font-size: 13px; line-height: 1.45; color: #71717a; text-align: center">Consultar é livre. Para relatar, pedimos uma conta.</p>
+</div>
+</sc-if>
+<sc-if value="{{ temSecaoRelatos }}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="relatos-titulo" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+<h2 id="relatos-titulo" style="margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em">Relatos recentes</h2>
+<span style="font-size: 13px; color: #71717a">mais novos primeiro</span>
+</div>
+<sc-if value="{{ bannerVisitante }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 16px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 10px">
+<p style="margin: 0; font-size: 14px; line-height: 1.4">Entre para confirmar ou contestar os relatos.</p>
+<a href="Entrar.dc.html" style="flex: 0 0 auto; height: 44px; padding: 0 14px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 500; color: #09090b; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); text-decoration: none">Entrar</a>
+</div>
+</sc-if>
+<sc-if value="{{ semRelatos }}" hint-placeholder-val="{{ false }}">
+<div style="border: 1px dashed #d4d4d8; border-radius: 12px; padding: 28px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; background: #ffffff">
+<span style="width: 44px; height: 44px; border-radius: 10px; background: #f4f4f5; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 16px; font-weight: 600">Sem informação recente</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #71717a">Ninguém relatou este sentido nos últimos minutos. Está no veículo? Seu relato ajuda quem espera no ponto.</p>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ carregando }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ dois }}" as="k" hint-placeholder-count="2">
+<div style="padding: 14px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; display: flex; flex-direction: column; gap: 12px">
+<span class="mc-sk" style="width: 90px; height: 14px; border-radius: 6px; background: #e4e4e7"></span>
+<span style="display: flex; gap: 6px"><span class="mc-sk" style="width: 64px; height: 22px; border-radius: 6px; background: #f4f4f5"></span><span class="mc-sk" style="width: 64px; height: 22px; border-radius: 6px; background: #f4f4f5"></span><span class="mc-sk" style="width: 96px; height: 22px; border-radius: 6px; background: #f4f4f5"></span></span>
+<span style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><span class="mc-sk" style="height: 44px; border-radius: 8px; background: #f4f4f5"></span><span class="mc-sk" style="height: 44px; border-radius: 8px; background: #f4f4f5"></span></span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ relatos }}" as="it" hint-placeholder-count="4">
+<li style="padding: 14px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+{{ it.quando }}</span>
+<sc-if value="{{ it.proprio }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 500; color: #fafafa; background: #1e3a8a; border-radius: 6px; padding: 2px 8px">Seu relato</span></sc-if>
+<sc-if value="{{ it.temVeiculo }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #71717a">{{ it.veiculo }}</span></sc-if>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ it.chips }}" as="c" hint-placeholder-count="3">
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 3px 8px; border-radius: 6px; border: 1px solid #e4e4e7; color: #09090b; background: #ffffff"><span style="{{ c.ponto }}"></span>{{ c.t }}</span>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 13px; color: #71717a">{{ it.contagem }}</p>
+<sc-if value="{{ it.botoes }}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button type="button" onClick="{{ it.confirmar }}" style="min-height: 44px; padding: 6px 8px; display: flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 500; line-height: 1.2; color: #09090b; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e3a8a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M20 6 9 17l-5-5"></path></svg>
+Ainda está assim</button>
+<button type="button" onClick="{{ it.contestar }}" style="min-height: 44px; padding: 6px 8px; display: flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 500; line-height: 1.2; color: #09090b; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#52525b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+Não está mais assim</button>
+</div>
+</sc-if>
+<sc-if value="{{ it.erro }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #b91c1c">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+Não foi enviado: sem conexão. Toque de novo para tentar.</p>
+</sc-if>
+<sc-if value="{{ it.votou }}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 44px; box-sizing: border-box; padding: 0 4px 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #f4f4f5; border-radius: 8px">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: #1e3a8a">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+{{ it.feedback }}</span>
+<button type="button" onClick="{{ it.desfazer }}" style="height: 44px; padding: 0 10px; font: inherit; font-size: 14px; font-weight: 500; color: #1e3a8a; background: transparent; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer">Desfazer</button>
+</div>
+</sc-if>
+<sc-if value="{{ it.proprio }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 13px; color: #71717a">Outros passageiros confirmam ou contestam o seu relato.</p>
+</sc-if>
+</li>
+</sc-for>
+</ul>
+</section>
+</sc-if>
+</main>
+<sc-if value="{{ temToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" aria-live="polite" style="position: absolute; left: 16px; right: 16px; bottom: 88px; display: flex; align-items: center; gap: 10px; padding: 10px 8px 10px 14px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 10px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1)">
+<sc-if value="{{ toastOk }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg></sc-if>
+<sc-if value="{{ toastErro }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg></sc-if>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 4px 0">
+<span style="font-size: 14px; font-weight: 600">{{ toastTitulo }}</span>
+<span style="font-size: 13px; line-height: 1.4; color: #71717a">{{ toastTexto }}</span>
+</div>
+<button type="button" aria-label="Fechar aviso" onClick="{{ fecharToast }}" style="flex: 0 0 auto; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 8px; color: #71717a; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+</div>
+</sc-if>
+<div style="position: absolute; left: 0; right: 0; bottom: 0">
+<dc-import name="NavInferior" ativo="inicio" hint-size="390px,72px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"logado":{"editor":"boolean","default":true},"cenario":{"editor":"enum","options":["comDados","semInfo","carregando","erroCarga","erroVoto"],"default":"comDados"},"$preview":{"width":390,"height":1600}}'>
+class Component extends DCLogic {
+  componentWillUnmount() { if (this._t) clearTimeout(this._t); if (this._r) clearTimeout(this._r); }
+  renderVals() {
+    const s = this.state || {};
+    const lg = this.props.logado;
+    const logado = !(lg === false || lg === 'false');
+    const cenProp = this.props.cenario ?? 'comDados';
+    const cen = s.cen || cenProp;
+    const semInfo = cen === 'semInfo';
+    const carregando = cen === 'carregando';
+    const erroCarga = cen === 'erroCarga';
+    const erroVoto = cen === 'erroVoto';
+    const sentido = s.sentido || 'ida';
+    const votos = s.votos || (cen === 'comDados' ? { 3: 'confirmou' } : {});
+    const falhas = s.falhas || (erroVoto ? { 1: true } : {});
+    const erros = s.erros || (erroVoto ? { 1: true } : {});
+    const toast = s.toast !== undefined ? s.toast : (erroVoto ? 'erro' : null);
+
+    const T = {
+      alto: { tx: '#c2410c', bd: '#e4e4e7' },
+      medio: { tx: '#a16207', bd: '#e4e4e7' },
+      bom: { tx: '#1e3a8a', bd: '#e4e4e7' },
+      neutro: { tx: '#71717a', bd: '#d4d4d8', dashed: true }
+    };
+    const card = (tom, valor, meta, nivel) => {
+      const t = T[tom];
+      const seg = (i) => 'flex: 1; height: 6px; border-radius: 999px; background: ' + (i <= nivel ? t.tx : '#e4e4e7') + ';';
+      return {
+        valor, meta,
+        card: 'background: #ffffff; border: 1px ' + (t.dashed ? 'dashed' : 'solid') + ' ' + t.bd + '; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 140px; box-sizing: border-box;' + (t.dashed ? '' : ' box-shadow: 0 1px 2px rgba(0,0,0,0.04);'),
+        valorEstilo: 'margin: 0; font-size: ' + (t.dashed ? 15 : 19) + 'px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; color: ' + t.tx + ';',
+        medidor: !!nivel, s1: seg(1), s2: seg(2), s3: seg(3)
+      };
+    };
+    const vazio = 'Sem informação recente';
+    const nada = () => ({ lot: card('neutro', vazio, 'Nenhum relato válido', 0), temp: card('neutro', vazio, 'Nenhum relato válido', 0), ar: card('neutro', vazio, 'Nenhum relato válido', 0), pcd: card('neutro', vazio, 'Nenhum relato válido', 0) });
+    const dados = semInfo ? { ida: nada(), volta: nada() } : {
+      ida: { lot: card('alto', 'Lotado', '7 relatos · há 2 min', 3), temp: card('alto', 'Quente', '5 relatos · há 2 min', 0), ar: card('alto', 'Não funcionando', '4 relatos · há 6 min', 0), pcd: card('neutro', vazio, 'Nenhum relato válido', 0) },
+      volta: { lot: card('medio', 'Moderado', '3 relatos · há 12 min', 2), temp: card('bom', 'Agradável', '3 relatos · há 12 min', 0), ar: card('bom', 'Funcionando', '2 relatos · há 12 min', 0), pcd: card('bom', 'Disponível', '2 relatos · há 15 min', 0) }
+    };
+    const tomChip = { 'Lotado': 'alto', 'Moderado': 'medio', 'Vazio': 'bom', 'Quente': 'alto', 'Agradável': 'bom', 'Frio': 'medio', 'Ar não funciona': 'alto', 'Ar funcionando': 'bom', 'Sem ar': 'medio', 'Vaga PCD ocupada': 'alto', 'Vaga PCD livre': 'bom' };
+    const chip = (txt) => ({ t: txt, ponto: 'width: 8px; height: 8px; border-radius: 999px; background: ' + T[tomChip[txt] || 'neutro'].tx + ';' });
+    const base = (semInfo || carregando || erroCarga) ? { ida: [], volta: [] } : {
+      ida: [
+        { id: 1, quando: 'há 2 min', veiculo: 'Veículo 21071', chips: ['Lotado', 'Quente', 'Ar não funciona'], conf: 2, cont: 0 },
+        { id: 2, quando: 'há 4 min', veiculo: '', chips: ['Lotado', 'Vaga PCD ocupada'], conf: 1, cont: 0, proprio: true },
+        { id: 3, quando: 'há 6 min', veiculo: 'Veículo 21088', chips: ['Lotado', 'Quente', 'Ar não funciona'], conf: 2, cont: 1 },
+        { id: 4, quando: 'há 9 min', veiculo: 'Veículo 21040', chips: ['Moderado', 'Agradável', 'Ar funcionando'], conf: 0, cont: 2 }
+      ],
+      volta: [
+        { id: 5, quando: 'há 12 min', veiculo: 'Veículo 21102', chips: ['Moderado', 'Agradável', 'Ar funcionando', 'Vaga PCD livre'], conf: 1, cont: 0 },
+        { id: 6, quando: 'há 15 min', veiculo: '', chips: ['Vazio', 'Agradável'], conf: 0, cont: 0 }
+      ]
+    };
+    const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+    const mostraToast = (tipo) => {
+      if (this._t) clearTimeout(this._t);
+      this._t = setTimeout(() => this.setState({ toast: null }), 5000);
+      return tipo;
+    };
+    const votar = (id, v) => {
+      if (v && erroVoto && !falhas[id]) {
+        this.setState({ falhas: { ...falhas, [id]: true }, erros: { ...erros, [id]: true }, votos, toast: mostraToast('erro') });
+        return;
+      }
+      const nv = { ...votos }; if (v) nv[id] = v; else delete nv[id];
+      this.setState({ votos: nv, falhas, erros: { ...erros, [id]: false }, toast: mostraToast(v === 'confirmou' ? 'confirmou' : v === 'contestou' ? 'contestou' : 'desfeito') });
+    };
+    const relatos = base[sentido].map((r) => {
+      const v = votos[r.id];
+      const conf = r.conf + (v === 'confirmou' ? 1 : 0);
+      const cont = r.cont + (v === 'contestou' ? 1 : 0);
+      return {
+        ...r,
+        proprio: !!r.proprio,
+        temVeiculo: !!r.veiculo && !r.proprio,
+        chips: r.chips.map(chip),
+        contagem: plural(conf, 'confirmou', 'confirmaram') + ' · ' + plural(cont, 'contestou', 'contestaram'),
+        botoes: logado && !r.proprio && !v,
+        erro: logado && !v && !!erros[r.id],
+        votou: logado && !!v,
+        feedback: v === 'confirmou' ? 'Você confirmou. Obrigado!' : 'Você contestou. Obrigado!',
+        confirmar: () => votar(r.id, 'confirmou'),
+        contestar: () => votar(r.id, 'contestou'),
+        desfazer: () => votar(r.id, null)
+      };
+    });
+    const textos = {
+      confirmou: ['Confirmação registrada', 'Obrigado! Isso deixa o status mais confiável.'],
+      contestou: ['Contestação registrada', 'Obrigado! O relato perde peso no status.'],
+      desfeito: ['Voto desfeito', 'Você pode votar de novo quando quiser.'],
+      erro: ['Sem conexão', 'Seu voto não foi enviado. Tente de novo.']
+    };
+    const tab = (on) => 'min-height: 52px; padding: 6px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: inherit; font-size: 14px; font-weight: 500; line-height: 1.2; border-radius: 8px; cursor: pointer; ' + (on ? 'background: #ffffff; color: #09090b; border: 1px solid #e4e4e7; box-shadow: 0 1px 2px rgba(0,0,0,0.06);' : 'background: transparent; color: #52525b; border: 1px solid transparent;');
+    const altura = { comDados: 1600, erroVoto: 1620, semInfo: 1120, carregando: 1160, erroCarga: 844 }[cenProp] || 1600;
+    return {
+      alturaPx: altura + 'px',
+      logado, carregando, erroCarga,
+      ocupado: carregando ? 'true' : 'false',
+      quatro: [1, 2, 3, 4], dois: [1, 2],
+      temCards: !carregando && !erroCarga,
+      ctaLogado: logado && !erroCarga,
+      ctaVisitante: !logado && !erroCarga,
+      temSecaoRelatos: !erroCarga,
+      bannerVisitante: !logado && relatos.length > 0,
+      semRelatos: semInfo,
+      d: dados[sentido] || nada(),
+      destino: sentido === 'ida' ? 'Centro (Derby)' : 'Casa Amarela',
+      relatos,
+      temToast: !!toast,
+      toastOk: !!toast && toast !== 'erro',
+      toastErro: toast === 'erro',
+      toastTitulo: toast ? textos[toast][0] : '',
+      toastTexto: toast ? textos[toast][1] : '',
+      fecharToast: () => this.setState({ toast: null }),
+      recarregar: () => {
+        this.setState({ cen: 'carregando' });
+        this._r = setTimeout(() => this.setState({ cen: 'comDados' }), 1200);
+      },
+      idaEstilo: tab(sentido === 'ida'), voltaEstilo: tab(sentido === 'volta'),
+      idaSel: sentido === 'ida' ? 'true' : 'false', voltaSel: sentido === 'volta' ? 'true' : 'false',
+      irIda: () => this.setState({ sentido: 'ida' }),
+      irVolta: () => this.setState({ sentido: 'volta' })
+    };
+  }
+}
+</script>
+</body>
+</html>

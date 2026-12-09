@@ -23,8 +23,15 @@ def inicio(request):
         )
     else:
         linhas = linhas.order_by("codigo")
+    linhas = list(linhas)
+    if termo:
+        titulo_lista = "Resultado da busca"
+    elif recentes:
+        titulo_lista = "Suas linhas recentes"
+    else:
+        titulo_lista = "Linhas disponíveis"
     return render(
         request,
         "inicio.html",
-        {"linhas": linhas, "termo": termo},
+        {"linhas": linhas, "termo": termo, "titulo_lista": titulo_lista},
     )

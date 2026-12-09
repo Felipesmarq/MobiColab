@@ -70,6 +70,54 @@ def test_taxa_vem_da_soma_das_contagens_e_nao_da_media(por_hora):
     assert sete["taxa_lotado"] == pytest.approx(9 / 12)  # média das taxas daria (0,9 + 0) / 2
 
 
+def test_lotacao_linha_hora_deixa_celula_com_poucos_relatos_em_branco():
+    df = pd.DataFrame(
+        [
+            _celula(linha_codigo="A", hora=7, n_relatos=10, n_lotado=5),
+            _celula(linha_codigo="B", hora=7, n_relatos=3, n_lotado=3),  # abaixo do mínimo
+        ]
+    )
+    mapa = calculos.lotacao_linha_hora(df, minimo=5)
+    assert mapa["linha_codigo"].tolist() == ["A"]
+
+
+def test_linha_mais_lotada_e_horario_mais_cheio():
+    df = pd.DataFrame(
+        [
+            _celula(linha_codigo="A", hora=7, n_relatos=10, n_lotado=9),
+            _celula(linha_codigo="B", hora=7, n_relatos=10, n_lotado=2),
+            _celula(linha_codigo="A", hora=20, n_relatos=10, n_lotado=1),
+        ]
+    )
+    mapa = calculos.lotacao_linha_hora(df)
+    linha, taxa_linha = calculos.linha_mais_lotada(mapa)
+    assert linha == "A"
+    assert taxa_linha == pytest.approx(10 / 20)  # soma das duas horas da linha A
+
+    hora, taxa_hora = calculos.horario_mais_cheio(mapa)
+    assert hora == 7
+    assert taxa_hora == pytest.approx(11 / 20)
+
+
+def test_linha_mais_lotada_e_horario_mais_cheio_sem_dados():
+    vazio = calculos.lotacao_linha_hora(pd.DataFrame(columns=list(_celula().keys())))
+    assert calculos.linha_mais_lotada(vazio) is None
+    assert calculos.horario_mais_cheio(vazio) is None
+
+
+def test_faixa_mais_tranquila_ignora_faixa_com_poucos_relatos():
+    df = pd.DataFrame(
+        [
+            _celula(faixa_horaria="pico_manha", n_relatos=10, n_lotado=8),
+            _celula(faixa_horaria="madrugada", n_relatos=2, n_lotado=0),  # abaixo do mínimo
+            _celula(faixa_horaria="noite", n_relatos=10, n_lotado=1),
+        ]
+    )
+    faixa, taxa = calculos.faixa_mais_tranquila(df)
+    assert faixa == "noite"
+    assert taxa == pytest.approx(0.1)
+
+
 def test_indicadores(por_hora):
     resumo = calculos.indicadores(por_hora)
     assert resumo["relatos"] == 106
@@ -105,6 +153,36 @@ def test_quente_por_hora_cruza_com_a_temperatura():
     assert pontos["taxa_quente"].tolist() == [0.2, 0.8]
 
 
+def test_taxa_informada_e_ocupada_pico_e_fora():
+    df = pd.DataFrame(
+        [
+            _celula(
+                faixa_horaria="pico_manha", n_relatos=10, n_vaga_ocupada=6, n_vaga_disponivel=4
+            ),
+            _celula(faixa_horaria="madrugada", n_relatos=10, n_vaga_ocupada=1, n_vaga_disponivel=9),
+        ]
+    )
+    assert calculos.taxa_informada_vaga(df) == pytest.approx(1.0)
+    pico, fora = calculos.taxa_ocupada_pico_e_fora(df)
+    assert pico == pytest.approx(0.6)
+    assert fora == pytest.approx(0.1)
+
+
+def test_modal_mais_critico():
+    df = pd.DataFrame(
+        [
+            _celula(modal="onibus", n_vaga_ocupada=2, n_vaga_disponivel=8),
+            _celula(modal="metro", n_vaga_ocupada=9, n_vaga_disponivel=1),
+        ]
+    )
+    modal, taxa = calculos.modal_mais_critico(df)
+    assert modal == "metro"
+    assert taxa == pytest.approx(0.9)
+
+    vazio = pd.DataFrame(columns=list(_celula().keys()))
+    assert calculos.modal_mais_critico(vazio) is None
+
+
 def test_vaga_por_faixa_traz_a_lotacao_junto():
     df = pd.DataFrame(
         [
@@ -132,6 +210,55 @@ def test_quente_por_temperatura_e_ar_separa_com_e_sem_ar():
     assert pontos.loc["Sem ar", "taxa_quente"] == pytest.approx(9 / 12)
     assert pontos.loc["Ar funcionando", "taxa_quente"] == pytest.approx(0.1)
     assert len(pontos) == 2  # a faixa de 24 °C tem menos que o mínimo
+
+
+def test_taxa_falha_ar_e_linhas_com_falha_recorrente():
+    df = pd.DataFrame(
+        [
+            _celula(linha_codigo="A", n_ar_nao_funcionando=40, n_ar_funcionando=20),
+            _celula(linha_codigo="B", n_ar_nao_funcionando=2, n_ar_funcionando=38),
+        ]
+    )
+    assert calculos.taxa_falha_ar(df) == pytest.approx(42 / 100)
+
+    ranking = calculos.falha_do_ar(df, minimo=30)
+    assert calculos.linhas_com_falha_recorrente(ranking) == 1  # só a linha A passa de 30%
+
+
+def test_taxa_falha_ar_sem_relatos_e_none():
+    vazio = pd.DataFrame(columns=list(_celula().keys()))
+    assert calculos.taxa_falha_ar(vazio) is None
+    assert calculos.linhas_com_falha_recorrente(calculos.falha_do_ar(vazio)) == 0
+
+
+def test_taxa_quente_por_ar_exige_minimo_por_grupo():
+    df = pd.DataFrame(
+        [
+            _celula(
+                n_quente_sem_ar=8,
+                n_agradavel_sem_ar=2,
+                n_quente_ar_funcionando=1,
+                n_agradavel_ar_funcionando=1,
+            ),  # ar funcionando só tem 2 informados
+        ]
+    )
+    resultado = calculos.taxa_quente_por_ar(df, minimo=5)
+    assert resultado["Sem ar"] == pytest.approx(0.8)
+    assert resultado["Ar funcionando"] is None
+
+
+def test_horas_acima_de():
+    df = pd.DataFrame(
+        [
+            _celula(data=date(2026, 10, 1), hora=14, temperatura_c=32.0),
+            _celula(data=date(2026, 10, 1), hora=14, temperatura_c=32.0, linha_codigo="B"),
+            _celula(data=date(2026, 10, 1), hora=15, temperatura_c=29.0),
+        ]
+    )
+    assert calculos.horas_acima_de(df, limite=31) == 1  # a hora 14 conta uma vez só
+
+    vazio = pd.DataFrame(columns=list(_celula().keys()))
+    assert calculos.horas_acima_de(vazio) == 0
 
 
 def test_vaga_por_lotacao():

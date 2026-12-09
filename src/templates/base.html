@@ -6,63 +6,32 @@
   <title>{% block titulo %}MobiColab{% endblock %} · MobiColab</title>
   <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
   <script src="{% static 'js/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/basecoat.min.js' %}" defer></script>
+  <script src="{% static 'js/toast.min.js' %}" defer></script>
+  <script src="{% static 'js/toasts.js' %}" defer></script>
 </head>
-<body class="min-h-full flex flex-col bg-slate-50 text-slate-900 antialiased"
+<body class="min-h-full flex flex-col bg-[var(--background)] text-[var(--foreground)] antialiased"
       hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <a href="#conteudo"
-     class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-blue-900">
+     class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-[var(--primary)]">
     Pular para o conteúdo
   </a>
 
-  <header class="bg-blue-900 text-white">
-    <div class="mx-auto flex max-w-xl items-center justify-between px-4 py-3">
-      <a href="{% url 'inicio' %}" class="text-lg font-semibold">MobiColab</a>
-      {% if request.user.is_authenticated %}
-        <form method="post" action="{% url 'logout' %}">
-          {% csrf_token %}
-          <button type="submit" class="min-h-12 px-2 text-sm font-medium underline">Sair</button>
-        </form>
-      {% else %}
-        <div class="flex gap-3 text-sm">
-          <a href="{% url 'login' %}" class="flex min-h-12 items-center underline">Entrar</a>
-          <a href="{% url 'cadastro' %}" class="flex min-h-12 items-center underline">Criar conta</a>
-        </div>
-      {% endif %}
-    </div>
-  </header>
+  {% block header %}{% include "componentes/header.html" %}{% endblock %}
 
   <main id="conteudo" class="mx-auto w-full max-w-xl flex-1 px-4 py-6 pb-24">
-    {% if messages %}
-      <ul class="mb-4 space-y-2" aria-live="polite">
-        {% for message in messages %}
-          <li class="rounded border border-slate-300 bg-white p-3">{{ message }}</li>
-        {% endfor %}
-      </ul>
-    {% endif %}
     {% block conteudo %}{% endblock %}
   </main>
 
   {# Menu na base da tela: alcançável com o polegar, uma mão só (RNF01). #}
-  <nav aria-label="Principal"
-       class="fixed inset-x-0 bottom-0 border-t border-slate-300 bg-white">
-    <ul class="mx-auto flex max-w-xl">
-      {% block menu %}
-      <li class="flex-1">
-        <a href="{% url 'inicio' %}"
-           {% if request.resolver_match.url_name == 'inicio' %}aria-current="page"{% endif %}
-           class="flex min-h-14 items-center justify-center px-2 text-sm font-medium text-blue-900 aria-[current=page]:bg-blue-50 aria-[current=page]:font-bold">
-          Início
-        </a>
-      </li>
-      <li class="flex-1">
-        {# Dashboard Streamlit, serviço à parte (RF06, ADR 0026); endereço em PAINEL_URL. #}
-        <a href="{{ PAINEL_URL }}"
-           class="flex min-h-14 items-center justify-center px-2 text-sm font-medium text-blue-900">
-          Painel
-        </a>
-      </li>
-      {% endblock %}
-    </ul>
-  </nav>
+  {% block menu %}{% include "componentes/nav_inferior.html" %}{% endblock %}
+
+  {# Toasts (Sonner): mensagens do Django e o HX-Trigger "toast" das respostas HTMX (docs/design.md §7). #}
+  <ol id="toaster" class="toaster" data-align="center" aria-live="polite"></ol>
+  {% if messages %}
+    <script id="mensagens-django" type="application/json">
+      [{% for message in messages %}{"categoria":"{{ message.tags|default:'info'|escapejs }}","titulo":"{{ message.message|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}]
+    </script>
+  {% endif %}
 </body>
 </html>

@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth import login
 from django.shortcuts import redirect, render
 
@@ -11,5 +12,6 @@ def cadastro(request):
     if request.method == "POST" and formulario.is_valid():
         usuario = formulario.save()
         login(request, usuario)
+        messages.success(request, "Conta criada")
         return redirect("inicio")
     return render(request, "contas/cadastro.html", {"formulario": formulario})
