@@ -1,0 +1,30 @@
+{# Menu inferior do app (docs/design.md §5; docs/design/telas/NavInferior.html). #}
+<nav aria-label="Navegação principal"
+     class="grid h-[72px] grid-cols-2 border-t border-[var(--border)] bg-[var(--card)] px-2">
+  <a href="{% url 'inicio' %}"
+     {% if request.resolver_match.url_name == 'inicio' %}aria-current="page"{% endif %}
+     class="flex flex-col items-center justify-center gap-1 rounded-[10px] text-[var(--muted-foreground)] no-underline aria-[current=page]:text-[var(--primary)]">
+    <span class="flex h-7 w-14 items-center justify-center rounded-full aria-[current=page]:bg-[#dbeafe]"
+          {% if request.resolver_match.url_name == 'inicio' %}aria-current="page"{% endif %}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <path d="M9 22V12h6v10"></path>
+      </svg>
+    </span>
+    <span class="text-xs font-medium aria-[current=page]:font-semibold"
+          {% if request.resolver_match.url_name == 'inicio' %}aria-current="page"{% endif %}>Início</span>
+  </a>
+  <a href="{{ PAINEL_URL }}" class="flex flex-col items-center justify-center gap-1 rounded-[10px] text-[var(--muted-foreground)] no-underline">
+    <span class="flex h-7 w-14 items-center justify-center rounded-full">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 3v18h18"></path>
+        <path d="M18 17V9"></path>
+        <path d="M13 17V5"></path>
+        <path d="M8 17v-3"></path>
+      </svg>
+    </span>
+    <span class="text-xs font-medium">Painel</span>
+  </a>
+</nav>

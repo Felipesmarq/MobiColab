@@ -1,0 +1,171 @@
+/* Tema MobiColab sobre o Basecoat (docs/design.md, seções 3 e 4).
+   Importado depois do Basecoat em entrada.css: variáveis e regras daqui
+   ganham dos valores padrão do tema por ordem de origem (empate de
+   especificidade), exceto onde marcado !important (foco, por causa do
+   `ring-*` do Tailwind ter mais especificidade que uma classe só). */
+
+/* Caminho relativo à saída do build (src/static/css/tailwind.css), não a este
+   arquivo-fonte: o Tailwind CLI não reescreve url() de arquivos importados. */
+@font-face {
+  font-family: "Geist";
+  src: url("../fonts/Geist-Variable.woff2") format("woff2-variations"),
+       url("../fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../fonts/GeistMono-Variable.woff2") format("woff2-variations"),
+       url("../fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --radius: 0.5rem;
+
+  --background: #fafafa;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+
+  --primary: #1e3a8a;
+  --primary-foreground: #fafafa;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+
+  --destructive: #b91c1c;
+  --border: #e4e4e7;
+  --input: #71717a;
+  --ring: #1e3a8a;
+
+  --chart-1: #1e3a8a;
+  --chart-2: #2563eb;
+  --chart-3: #3b82f6;
+  --chart-4: #bfdbfe;
+
+  /* Fora do conjunto do shadcn: níveis da escala de status (docs/design.md §6). */
+  --problema: #c2410c;
+  --atencao: #a16207;
+}
+
+@layer base {
+  body {
+    font-family: "Geist", system-ui, sans-serif;
+  }
+  code, kbd, samp, pre {
+    font-family: "Geist Mono", ui-monospace, monospace;
+  }
+}
+
+/* Ajustes sobre o shadcn padrão (docs/design.md §4) */
+@layer components {
+  /* Alvo de toque mínimo de 44 px; 52 px nas ações principais (data-size="xl"). */
+  .btn:not([data-size]),
+  .btn[data-size="default"] {
+    @apply h-11;
+  }
+  .btn[data-size="xl"] {
+    @apply h-[52px] px-5 text-[15px];
+  }
+
+  /* Badge com raio de 6 px, não em pílula. */
+  .badge {
+    border-radius: 6px;
+  }
+
+  /* Botão com rótulo de carregamento (RF01 Entrar e telas seguintes): o
+     hx-disabled-elt do HTMX desabilita o botão durante o envio, e troca-se o
+     rótulo pelo "Entrando…" com esse estado, sem depender de JS extra. */
+  .btn:disabled [data-rotulo-padrao] {
+    display: none;
+  }
+  .btn:disabled [data-rotulo-carregando] {
+    display: inline-flex;
+  }
+}
+
+/* Esqueleto da busca (RF02 Início): escondido por padrão, visível durante o
+   hx-get da busca (hx-indicator aponta para este id). */
+#esqueleto-busca {
+  display: none;
+}
+#esqueleto-busca.htmx-request {
+  display: flex;
+}
+
+/* Esqueleto do status (RF04): escondido por padrão, visível durante a troca
+   de aba Ida/Volta (hx-indicator aponta para este id). */
+#esqueleto-status {
+  display: none;
+}
+#esqueleto-status.htmx-request {
+  display: grid;
+}
+
+/* Escala de status das 4 dimensões do RF04 (docs/design.md §6): a cor nunca
+   é a única pista (o valor também vem escrito por extenso no texto). */
+.cartao-dimensao[data-tom="bom"] .valor-dimensao {
+  color: var(--primary);
+}
+.cartao-dimensao[data-tom="atencao"] .valor-dimensao {
+  color: var(--atencao);
+}
+.cartao-dimensao[data-tom="problema"] .valor-dimensao {
+  color: var(--problema);
+}
+.cartao-dimensao[data-tom="neutro"] .valor-dimensao {
+  color: var(--muted-foreground);
+}
+.cartao-dimensao[data-tom="neutro"] {
+  border-style: dashed;
+  border-width: 2px;
+}
+
+.medidor-nivel[data-preenchido="true"][data-tom="bom"] {
+  background: var(--primary);
+}
+.medidor-nivel[data-preenchido="true"][data-tom="atencao"] {
+  background: var(--atencao);
+}
+.medidor-nivel[data-preenchido="true"][data-tom="problema"] {
+  background: var(--problema);
+}
+
+.chip-ponto[data-tom="bom"] {
+  background: var(--primary);
+}
+.chip-ponto[data-tom="atencao"] {
+  background: var(--atencao);
+}
+.chip-ponto[data-tom="problema"] {
+  background: var(--problema);
+}
+.chip-ponto[data-tom="neutro"] {
+  background: var(--muted-foreground);
+}
+
+@keyframes mc-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.mc-gira {
+  animation: mc-gira 0.9s linear infinite;
+}
+
+/* Foco visível: contorno sólido de 2 px em --ring, não o anel translúcido do shadcn. */
+:is(.btn, .input, .badge, .toast > .toast-content > footer > .btn, select.select):focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}

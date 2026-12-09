@@ -42,17 +42,18 @@ def test_formulario_envia_por_htmx_com_timeout_e_aviso_de_falha(linha, logado):
     assert "js/envio-relato.js" in pagina
 
 
-def test_envio_por_htmx_bem_sucedido_redireciona_pelo_cabecalho(linha, logado):
+def test_envio_por_htmx_bem_sucedido_devolve_tela_de_obrigado(linha, logado):
     resposta = logado.post(
         reverse("enviar_relato", args=[linha.pk]),
         {"sentido": "ida", "lotacao": "lotado"},
         **HTMX,
     )
 
+    pagina = resposta.content.decode()
     assert resposta.status_code == 200
-    assert resposta.headers["HX-Redirect"] == (
-        reverse("linha_status", args=[linha.pk]) + "?sentido=ida"
-    )
+    assert "HX-Redirect" not in resposta.headers
+    assert 'id="tela-relato"' in pagina
+    assert "Obrigado por colaborar" in pagina
     assert Relato.objects.count() == 1
 
 

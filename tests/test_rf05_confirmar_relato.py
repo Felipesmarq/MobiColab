@@ -1,3 +1,4 @@
+import json
 from datetime import timedelta
 
 import pytest
@@ -16,6 +17,8 @@ from relatos.regras import (
 from transporte.models import Linha, Modal, Sentido
 
 pytestmark = pytest.mark.django_db
+
+HTMX = {"HTTP_HX_REQUEST": "true"}
 
 
 @pytest.fixture
@@ -130,5 +133,35 @@ def test_tela_permite_um_voto_e_esconde_acoes_apos_confirmar(relato, usuarios, c
     assert resposta.headers["Location"].endswith("?sentido=ida")
     assert Confirmacao.objects.get().ainda_vale
     resposta = client.get(resposta.headers["Location"])
-    assert "Você já votou neste relato" in resposta.content.decode()
+    assert "Você confirmou. Obrigado!" in resposta.content.decode()
+    assert "Desfazer" in resposta.content.decode()
     assert b"Ainda est" not in resposta.content
+
+
+def test_voto_por_htmx_devolve_card_e_toast_via_hx_trigger(relato, usuarios, client):
+    client.force_login(usuarios[1])
+
+    resposta = client.post(
+        reverse("votar_relato", args=[relato.pk]), {"ainda_vale": "true"}, **HTMX
+    )
+
+    assert resposta.status_code == 200
+    assert "Você confirmou. Obrigado!" in resposta.content.decode()
+    assert "Desfazer" in resposta.content.decode()
+    gatilho = json.loads(resposta.headers["HX-Trigger"])
+    assert gatilho["toast"]["title"] == "Confirmação registrada"
+
+
+def test_desfazer_remove_o_voto_e_libera_para_votar_de_novo(relato, usuarios, client):
+    client.force_login(usuarios[1])
+    confirmar_relato(usuarios[1], relato, True)
+
+    resposta = client.post(
+        reverse("votar_relato", args=[relato.pk]), {"ainda_vale": "desfazer"}, **HTMX
+    )
+
+    assert resposta.status_code == 200
+    assert not Confirmacao.objects.filter(relato=relato, usuario=usuarios[1]).exists()
+    assert "Ainda est" in resposta.content.decode()
+    gatilho = json.loads(resposta.headers["HX-Trigger"])
+    assert gatilho["toast"]["title"] == "Voto desfeito"

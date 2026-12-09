@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block titulo %}Componentes (DEBUG){% endblock %}
+
+{% block conteudo %}
+<span class="badge" data-variant="outline">shadcn/ui · tema MobiColab</span>
+<h1 class="mt-3 text-2xl font-semibold tracking-[-0.025em]">Componentes e estados compartilhados</h1>
+<p class="mt-2 text-[15px] text-[var(--muted-foreground)]">
+  Catálogo de referência da issue #84 (só em DEBUG). Compare com
+  <code class="font-mono text-sm">docs/design/telas/Componentes.png</code>.
+</p>
+
+<section class="card mt-8">
+  <header><h2>Button</h2><p>default · secondary · outline · ghost · destructive</p></header>
+  <div class="flex flex-wrap gap-2.5 px-6">
+    <button type="button" class="btn" data-variant="primary">Entrar</button>
+    <button type="button" class="btn" data-variant="secondary">Secundário</button>
+    <button type="button" class="btn" data-variant="outline">Limpar busca</button>
+    <button type="button" class="btn" data-variant="ghost">Cancelar</button>
+    <button type="button" class="btn" data-variant="destructive">Remover</button>
+  </div>
+  <div class="flex flex-wrap items-center gap-2.5 px-6">
+    <span class="text-[13px] font-medium text-[var(--muted-foreground)]">Ação principal (52 px):</span>
+    <button type="button" class="btn w-full max-w-xs" data-variant="primary" data-size="xl">Enviar relato</button>
+  </div>
+  <div class="flex flex-wrap items-center gap-2.5 px-6">
+    <span class="text-[13px] font-medium text-[var(--muted-foreground)]">Estados:</span>
+    <button type="button" class="btn" data-variant="primary" disabled aria-busy="true">Enviando…</button>
+    <button type="button" class="btn" data-variant="primary" aria-pressed="true">Toggle ligado</button>
+  </div>
+</section>
+
+<section class="card mt-6">
+  <header><h2>Input, Label e erro de campo</h2><p>aria-invalid + aria-describedby apontando para a mensagem</p></header>
+  <div class="flex flex-col gap-4 px-6">
+    <div class="flex flex-col gap-1.5">
+      <label for="demo-ok" class="label">E-mail</label>
+      <input id="demo-ok" class="input" type="email" value="maria.souza@email.com" readonly>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label for="demo-erro" class="label">Confirme a senha</label>
+      <input id="demo-erro" class="input" type="password" value="12345678" readonly
+             aria-invalid="true" aria-describedby="demo-erro-msg">
+      <p id="demo-erro-msg" class="text-sm font-medium text-[var(--destructive)]">As senhas não são iguais.</p>
+    </div>
+  </div>
+</section>
+
+<section class="card mt-6">
+  <header><h2>Alert</h2><p>role="status" para informação, role="alert" para erro</p></header>
+  <div class="flex flex-col gap-3 px-6">
+    <div class="alert" role="status">
+      <section><strong>Você saiu da sua conta</strong><p>Consultar linhas continua liberado.</p></section>
+    </div>
+    <div class="alert text-[var(--destructive)]" role="alert">
+      <section><strong>Não foi possível enviar</strong><p>Erro geral de rede: suas respostas continuam preenchidas.</p></section>
+    </div>
+  </div>
+</section>
+
+<section class="card mt-6">
+  <header><h2>Toast (Sonner)</h2><p>Aparece na base da tela e some em 5 s; estes botões disparam um de teste.</p></header>
+  <div class="flex flex-wrap gap-2.5 px-6">
+    <button type="button" class="btn" data-variant="outline"
+            onclick="document.getElementById('toaster').toast({category:'success', title:'Confirmação registrada', description:'Obrigado! Isso deixa o status mais confiável.'})">
+      Disparar toast de sucesso
+    </button>
+    <button type="button" class="btn" data-variant="outline"
+            onclick="document.getElementById('toaster').toast({category:'error', title:'Sem conexão', description:'Seu voto não foi enviado.'})">
+      Disparar toast de erro
+    </button>
+  </div>
+</section>
+
+<section class="card mt-6">
+  <header><h2>Badge</h2></header>
+  <div class="flex flex-wrap gap-2 px-6">
+    <span class="badge" data-variant="primary">Seu relato</span>
+    <span class="badge" data-variant="secondary">Obrigatório</span>
+    <span class="badge" data-variant="outline">Ônibus</span>
+    <span class="badge" data-variant="destructive">Removido</span>
+  </div>
+</section>
+
+<section class="mt-6 grid gap-4 sm:grid-cols-2">
+  <div class="card" data-size="sm">
+    <header><h3>Card normal</h3><p>Agrupa conteúdo relacionado</p></header>
+    <section>Conteúdo do card, com título em heading real.</section>
+  </div>
+  <div class="empty border-2">
+    <figure>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path><path d="M8 11h6"></path>
+      </svg>
+    </figure>
+    <header><h3>Nenhuma linha encontrada</h3><p>Confira o número na placa do ponto ou tente parte do nome.</p></header>
+  </div>
+</section>
+
+<section class="card mt-6">
+  <header><h2>Skeleton</h2><p>Enquanto o HTMX carrega; aria-hidden + aria-busy na região</p></header>
+  <div class="flex items-center gap-3.5 px-6" aria-hidden="true">
+    <span class="skeleton h-[52px] w-[52px] rounded-[10px]"></span>
+    <span class="flex-1 space-y-2">
+      <span class="skeleton block h-4 w-[55%] rounded-md"></span>
+      <span class="skeleton block h-3 w-[80%] rounded-md"></span>
+    </span>
+  </div>
+</section>
+
+<section class="card mt-6">
+  <header><h2>Escala de status</h2><p>O texto sempre diz o valor; cor e barra só reforçam</p></header>
+  <div class="grid gap-3 px-6 sm:grid-cols-2">
+    <div class="rounded-xl border border-[var(--border)] p-3.5">
+      <span class="block text-[13px] font-medium text-[var(--muted-foreground)]">Lotação</span>
+      <span class="mt-1 block text-[19px] font-semibold text-[var(--problema)]">Lotado</span>
+      <span class="mt-2 flex gap-1" aria-hidden="true">
+        <span class="h-1.5 flex-1 rounded-full bg-[var(--problema)]"></span>
+        <span class="h-1.5 flex-1 rounded-full bg-[var(--problema)]"></span>
+        <span class="h-1.5 flex-1 rounded-full bg-[var(--problema)]"></span>
+      </span>
+    </div>
+    <div class="rounded-xl border-2 border-dashed border-[var(--border)] p-3.5">
+      <span class="block text-[13px] font-medium text-[var(--muted-foreground)]">Vaga PCD</span>
+      <span class="mt-1 block text-[15px] font-semibold text-[var(--muted-foreground)]">Sem informação recente</span>
+    </div>
+  </div>
+  <div class="flex flex-wrap gap-1.5 px-6">
+    <span class="badge" data-variant="outline"><span class="mr-1.5 inline-block h-2 w-2 rounded-full bg-[var(--primary)]"></span>Bom</span>
+    <span class="badge" data-variant="outline"><span class="mr-1.5 inline-block h-2 w-2 rounded-full bg-[var(--atencao)]"></span>Atenção</span>
+    <span class="badge" data-variant="outline"><span class="mr-1.5 inline-block h-2 w-2 rounded-full bg-[var(--problema)]"></span>Problema</span>
+    <span class="badge" data-variant="outline"><span class="mr-1.5 inline-block h-2 w-2 rounded-full bg-[var(--muted-foreground)]"></span>Sem dado</span>
+  </div>
+</section>
+
+<section class="card mt-6">
+  <header><h2>Tokens do tema</h2><p>Raio base 0,5 rem · fonte Geist · gráficos em escala azul</p></header>
+  <div class="grid grid-cols-4 gap-3 px-6 sm:grid-cols-8">
+    {% for nome, var in tokens %}
+      <div class="flex flex-col gap-1">
+        <span class="h-11 rounded-md" style="background: var({{ var }})"></span>
+        <span class="text-[13px] font-medium">{{ nome }}</span>
+        <span class="font-mono text-xs text-[var(--muted-foreground)]">{{ var }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,2 +1,4 @@
 @import "tailwindcss";
+@import "./basecoat/basecoat.css";
+@import "./mobicolab.css";
 @source "../src";

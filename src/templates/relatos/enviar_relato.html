@@ -4,39 +4,110 @@
 {% block titulo %}Enviar relato{% endblock %}
 
 {% block conteudo %}
-<p><a class="font-semibold text-blue-900 underline" href="{% url 'linha_status' linha.pk %}?sentido={{ formulario.sentido.value|default:'ida' }}">Voltar ao status da linha</a></p>
-<h1 class="mt-4 text-2xl font-bold">Relatar {{ linha.codigo }} — {{ linha.nome }}</h1>
-<p class="mt-2 text-slate-700">Informe o que está acontecendo no veículo. Só a lotação é obrigatória.</p>
+<a href="{% url 'linha_status' linha.pk %}?sentido={% if enviado %}{{ relato.sentido }}{% else %}{{ formulario.sentido.value|default:'ida' }}{% endif %}"
+   class="-ml-2.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium no-underline">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path>
+  </svg>
+  Voltar para a linha {{ linha.codigo }}
+</a>
 
-{% comment %}
-  RNF03: o envio vai por HTMX. Se a rede cair ou demorar, a página não recarrega,
-  os campos ficam como estavam e #erro-envio explica o que houve (envio-relato.js).
-{% endcomment %}
-<form id="formulario-relato" method="post" class="mt-6 space-y-4"
-      hx-post="{{ request.path }}" hx-target="this" hx-select="#formulario-relato"
-      hx-swap="outerHTML" hx-disabled-elt="find button[type=submit]"
-      hx-request='{"timeout": 15000}'>
-  {% csrf_token %}
-  {{ formulario.sentido }}
-  <p id="erro-envio" role="alert" hidden
-     class="rounded border border-red-700 bg-white p-3 text-red-700"></p>
-  {% if formulario.non_field_errors %}
-    <div role="alert" class="rounded border border-red-700 bg-white p-3 text-red-700">
-      {{ formulario.non_field_errors }}
+<div id="tela-relato" class="mt-4">
+  {% if enviado %}
+    <div class="flex flex-col items-center gap-4 pt-2 text-center">
+      <span class="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--muted)] text-[var(--primary)]">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+      </span>
+      <div class="flex flex-col gap-2">
+        <h1 class="text-[26px] font-semibold tracking-[-0.025em]">Obrigado por colaborar!</h1>
+        <p class="text-[15px] text-[var(--muted-foreground)]">
+          Seu relato já conta no status da linha {{ linha.codigo }}, sentido
+          {% if relato.sentido == "ida" %}{{ linha.destino_ida }}{% else %}{{ linha.destino_volta|default:linha.destino_ida }}{% endif %}. Quem está no ponto vê agora.
+        </p>
+      </div>
+      <div class="w-full rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 text-left">
+        <p class="m-0 text-[13px] font-medium text-[var(--muted-foreground)]">Você relatou</p>
+        <div class="mt-2.5 flex flex-wrap gap-1.5">
+          {% for chip in resumo %}
+            <span class="badge" data-variant="outline">{{ chip.texto }}</span>
+          {% endfor %}
+        </div>
+        {% if relato.substituiu.exists %}
+          <p class="m-0 mt-2.5 text-[13px] text-[var(--muted-foreground)]">Isso atualizou o relato que você enviou há poucos minutos.</p>
+        {% endif %}
+      </div>
+      <a href="{% url 'linha_status' linha.pk %}?sentido={{ relato.sentido }}" class="btn w-full" data-variant="primary" data-size="xl">Ver status da linha</a>
+      <a href="{% url 'enviar_relato' linha.pk %}?sentido={{ relato.sentido }}" class="btn w-full" data-variant="outline" data-size="xl">Enviar outro relato</a>
+    </div>
+  {% else %}
+    <div class="flex flex-col gap-5">
+      <div class="flex flex-col gap-2.5">
+        <h1 class="text-[26px] font-semibold tracking-[-0.025em]">Enviar relato</h1>
+        <div class="flex items-center gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--card)] p-2.5">
+          <span class="flex h-10 min-w-11 items-center justify-center rounded-lg bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)]">{{ linha.codigo }}</span>
+          <span class="flex flex-col gap-0.5">
+            <span class="text-[15px] font-semibold">{{ linha.nome }}</span>
+            <span class="text-[13px] text-[var(--muted-foreground)]">
+              Sentido {% if formulario.sentido.value == "ida" %}{{ linha.destino_ida }}{% else %}{{ linha.destino_volta|default:linha.destino_ida }}{% endif %}
+            </span>
+          </span>
+        </div>
+        <p class="m-0 text-sm text-[var(--muted-foreground)]">Marque só o que você está vendo agora, dentro do veículo.</p>
+      </div>
+
+      <div id="erro-envio" role="alert" class="alert" data-variant="destructive" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h.01"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path>
+          <path d="M5 12.859a10 10 0 0 1 5.17-2.69"></path>
+          <path d="M19 12.859a10 10 0 0 0-2.007-1.523"></path>
+          <path d="M2 8.82a15 15 0 0 1 4.177-2.643"></path>
+          <path d="M22 8.82a15 15 0 0 0-11.288-3.764"></path><path d="m2 2 20 20"></path>
+        </svg>
+        <div>
+          <strong data-title>Não foi possível enviar</strong>
+          <p data-texto-erro-envio></p>
+        </div>
+      </div>
+
+      <form id="formulario-relato" method="post" class="flex flex-col gap-6"
+            hx-post="{{ request.path }}" hx-target="#tela-relato" hx-select="#tela-relato"
+            hx-swap="outerHTML" hx-disabled-elt="find button[type=submit]"
+            hx-request='{"timeout": 15000}'
+            hx-on:htmx:before-request="this.setAttribute('aria-busy','true')"
+            hx-on:htmx:after-request="this.setAttribute('aria-busy','false')">
+        {% csrf_token %}
+        {{ formulario.sentido }}
+
+        {% include "relatos/_grupo_opcoes.html" with campo=formulario.lotacao obrigatorio=True com_medidor=True %}
+        {% include "relatos/_grupo_opcoes.html" with campo=formulario.conforto_termico obrigatorio=False %}
+        {% include "relatos/_grupo_opcoes.html" with campo=formulario.ar_condicionado obrigatorio=False %}
+        {% include "relatos/_grupo_opcoes.html" with campo=formulario.vaga_pcd obrigatorio=False %}
+
+        <div class="flex flex-col gap-1.5">
+          <label for="{{ formulario.prefixo_veiculo.id_for_label }}" class="label">
+            Prefixo do veículo <span class="font-normal text-[var(--muted-foreground)]">opcional</span>
+          </label>
+          <input id="{{ formulario.prefixo_veiculo.id_for_label }}" name="{{ formulario.prefixo_veiculo.html_name }}"
+                 inputmode="numeric" autocomplete="off" placeholder="Ex.: 21071" class="input"
+                 value="{{ formulario.prefixo_veiculo.value|default:'' }}" aria-describedby="prefixo-ajuda">
+          <span id="prefixo-ajuda" class="text-[13px] text-[var(--muted-foreground)]">Número pintado na frente ou na lateral do veículo.</span>
+        </div>
+
+        <button type="submit" class="btn w-full" data-variant="primary" data-size="xl">
+          <span data-rotulo-padrao>Enviar relato</span>
+          <span data-rotulo-carregando class="hidden items-center gap-2">
+            <svg class="mc-gira" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+            </svg>
+            Enviando…
+          </span>
+        </button>
+      </form>
     </div>
   {% endif %}
-  {% for campo in formulario.visible_fields %}
-    <div>
-      <label for="{{ campo.id_for_label }}" class="block font-semibold">{{ campo.label }}</label>
-      {{ campo }}
-      {% for erro in campo.errors %}
-        <p role="alert" class="mt-1 text-sm text-red-700">{{ erro }}</p>
-      {% endfor %}
-    </div>
-  {% endfor %}
-  <button type="submit" class="min-h-12 w-full rounded bg-blue-900 px-4 py-2 font-semibold text-white disabled:opacity-60">
-    Enviar relato
-  </button>
-</form>
+</div>
 <script src="{% static 'js/envio-relato.js' %}" defer></script>
 {% endblock %}
