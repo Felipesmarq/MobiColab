@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>MobiColab — Enviar relato</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fafafa}
+a{color:#1e3a8a}a:hover{color:#1e40af}
+:focus-visible{outline:2px solid #1e3a8a;outline-offset:2px}
+@keyframes mc-gira{to{transform:rotate(360deg)}}
+.mc-gira{animation:mc-gira 0.9s linear infinite}
+</style>
+</helmet>
+<div style="width: 390px; height: {{ alturaPx }}; position: relative; overflow: hidden; background: #fafafa; font-family: 'Geist', system-ui, sans-serif; color: #09090b">
+<dc-import name="Header" logado="{{ true }}" hint-size="390px,64px"></dc-import>
+<main style="padding: 12px 16px 100px; display: flex; flex-direction: column; gap: 20px">
+<a href="Status.dc.html" style="align-self: flex-start; height: 44px; padding: 0 10px; margin-left: -10px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: #09090b; border-radius: 8px; text-decoration: none">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+Voltar para a linha 060</a>
+<p aria-live="polite" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0">{{ anuncio }}</p>
+<sc-if value="{{ mostraForm }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -0.025em">Enviar relato</h1>
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 10px">
+<span style="flex: 0 0 auto; min-width: 44px; height: 40px; border-radius: 8px; background: #1e3a8a; color: #fafafa; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">060</span>
+<span style="display: flex; flex-direction: column; gap: 1px">
+<span style="font-size: 15px; font-weight: 600">Casa Amarela</span>
+<span style="font-size: 13px; color: #71717a">Sentido Centro (Derby)</span>
+</span>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #71717a">Marque só o que você está vendo agora, dentro do veículo.</p>
+</div>
+<sc-if value="{{ erroRede }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; gap: 10px; padding: 14px 16px; background: #ffffff; border: 1px solid #fca5a5; border-radius: 10px; color: #b91c1c">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px"><path d="M12 20h.01"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path><path d="M5 12.859a10 10 0 0 1 5.17-2.69"></path><path d="M19 12.859a10 10 0 0 0-2.007-1.523"></path><path d="M2 8.82a15 15 0 0 1 4.177-2.643"></path><path d="M22 8.82a15 15 0 0 0-11.288-3.764"></path><path d="m2 2 20 20"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 600">Não foi possível enviar</span>
+<span style="font-size: 14px; line-height: 1.45; color: #7f1d1d">A conexão caiu. Suas respostas continuam marcadas abaixo; é só tocar em “Tentar novamente”.</span>
+</div>
+</div>
+</sc-if>
+<form onSubmit="{{ enviar }}" novalidate="" style="display: flex; flex-direction: column; gap: 22px">
+<input type="hidden" name="sentido" value="ida">
+<fieldset aria-describedby="{{ lotDescr }}" style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="padding: 0; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600">Lotação <span style="font-size: 12px; font-weight: 500; color: #18181b; background: #f4f4f5; border-radius: 6px; padding: 2px 8px">Obrigatório</span></legend>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ optLot }}" as="o" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{ o.pressed }}" onClick="{{ o.pick }}" style="{{ o.estilo }}">
+<span aria-hidden="true" style="display: flex; gap: 3px"><span style="{{ o.b1 }}"></span><span style="{{ o.b2 }}"></span><span style="{{ o.b3 }}"></span></span>
+<span>{{ o.t }}</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{ erroLotacao }}" hint-placeholder-val="{{ false }}">
+<p id="lot-erro" style="margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #b91c1c">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+Escolha a lotação para enviar.</p>
+</sc-if>
+</fieldset>
+<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column">
+<legend style="padding: 0; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600">Conforto térmico <span style="font-size: 13px; font-weight: 400; color: #71717a">opcional</span></legend>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ optTemp }}" as="o" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{ o.pressed }}" onClick="{{ o.pick }}" style="{{ o.estilo }}">
+<sc-if value="{{ o.sel }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>
+<span>{{ o.t }}</span>
+</button>
+</sc-for>
+</div>
+</fieldset>
+<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column">
+<legend style="padding: 0; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600">Ar-condicionado <span style="font-size: 13px; font-weight: 400; color: #71717a">opcional</span></legend>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ optAr }}" as="o" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{ o.pressed }}" onClick="{{ o.pick }}" style="{{ o.estilo }}">
+<sc-if value="{{ o.sel }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>
+<span>{{ o.t }}</span>
+</button>
+</sc-for>
+</div>
+</fieldset>
+<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column">
+<legend style="padding: 0; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600">Vaga PCD <span style="font-size: 13px; font-weight: 400; color: #71717a">opcional</span></legend>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ optPcd }}" as="o" hint-placeholder-count="2">
+<button type="button" aria-pressed="{{ o.pressed }}" onClick="{{ o.pick }}" style="{{ o.estilo }}">
+<sc-if value="{{ o.sel }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>
+<span>{{ o.t }}</span>
+</button>
+</sc-for>
+</div>
+</fieldset>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="prefixo" style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600">Prefixo do veículo <span style="font-size: 13px; font-weight: 400; color: #71717a">opcional</span></label>
+<input id="prefixo" name="prefixo" inputmode="numeric" autocomplete="off" placeholder="Ex.: 21071" value="{{ prefixo }}" onChange="{{ onPrefixo }}" aria-describedby="prefixo-ajuda" style="width: 100%; box-sizing: border-box; height: 48px; padding: 0 12px; font: inherit; font-size: 16px; color: #09090b; background: #ffffff; border: 1px solid #71717a; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05)">
+<span id="prefixo-ajuda" style="font-size: 13px; line-height: 1.4; color: #71717a">Número pintado na frente ou na lateral do veículo.</span>
+</div>
+<button type="submit" disabled="{{ enviando }}" aria-busy="{{ enviandoTxt }}" style="{{ botaoEstilo }}">
+<sc-if value="{{ enviando }}" hint-placeholder-val="{{ false }}"><svg class="mc-gira" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg></sc-if>
+{{ botaoTexto }}</button>
+</form>
+</div>
+</sc-if>
+<sc-if value="{{ ok }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 16px; text-align: center">
+<span style="width: 64px; height: 64px; border-radius: 999px; background: #dbeafe; color: #1e3a8a; display: flex; align-items: center; justify-content: center">
+<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -0.025em">Obrigado por colaborar!</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #71717a">Seu relato já conta no status da linha 060, sentido Centro (Derby). Quem está no ponto vê agora.</p>
+</div>
+<div style="align-self: stretch; padding: 16px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; display: flex; flex-direction: column; gap: 10px; text-align: left">
+<span style="font-size: 13px; font-weight: 500; color: #71717a">Você relatou</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ resumo }}" as="c" hint-placeholder-count="3">
+<span style="display: inline-flex; font-size: 12px; font-weight: 500; padding: 3px 8px; border-radius: 6px; background: #ffffff; border: 1px solid #e4e4e7; color: #09090b">{{ c.t }}</span>
+</sc-for>
+</div>
+</div>
+<a href="Status.dc.html" style="align-self: stretch; height: 52px; display: flex; align-items: center; justify-content: center; background: #1e3a8a; color: #fafafa; border-radius: 8px; font-size: 16px; font-weight: 500; text-decoration: none; box-shadow: 0 1px 2px rgba(0,0,0,0.05)">Ver status da linha</a>
+<button type="button" onClick="{{ outro }}" style="align-self: stretch; height: 52px; font: inherit; font-size: 16px; font-weight: 500; color: #09090b; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); cursor: pointer">Enviar outro relato</button>
+</div>
+</sc-if>
+</main>
+<div style="position: absolute; left: 0; right: 0; bottom: 0">
+<dc-import name="NavInferior" ativo="inicio" hint-size="390px,72px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estadoInicial":{"editor":"enum","options":["form","enviando","erro","ok"],"default":"form"},"simularFalha":{"editor":"boolean","default":true},"$preview":{"width":390,"height":1260}}'>
+class Component extends DCLogic {
+  componentWillUnmount() { if (this._t) clearTimeout(this._t); }
+  renderVals() {
+    const s = this.state || {};
+    const ini = this.props.estadoInicial ?? 'form';
+    const estado = s.estado || ini;
+    const pre = !s.mexeu && (ini === 'erro' || ini === 'enviando' || ini === 'ok');
+    const v = (k, d) => (s[k] !== undefined ? s[k] : (pre ? d : null));
+    const lot = v('lot', 'lotado'), temp = v('temp', 'quente'), ar = v('ar', 'nao'), pcd = v('pcd', null);
+    const prefixo = s.prefixo !== undefined ? s.prefixo : (pre ? '21071' : '');
+    const enviando = estado === 'enviando';
+    const erroLotacao = !!s.erroLot && !lot;
+
+    const set = (k, val) => this.setState({ [k]: val, mexeu: true, erroLot: k === 'lot' ? false : s.erroLot });
+    const fixa = () => ({ lot, temp, ar, pcd, prefixo, mexeu: true });
+    const estiloOpt = (sel, erro) => 'min-height: 60px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 500; line-height: 1.2; text-align: center; border-radius: 8px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.05); ' +
+      (sel ? 'background: #eff6ff; color: #1e3a8a; border: 2px solid #1e3a8a;' : 'background: #ffffff; color: #09090b; border: ' + (erro ? '2px solid #b91c1c;' : '1px solid #d4d4d8;'));
+    const bar = (on) => 'width: 9px; height: 5px; border-radius: 999px; background: currentColor; opacity: ' + (on ? 1 : 0.25) + ';';
+    const opts = (k, atual, lista, erro) => lista.map(([id, t, n]) => {
+      const sel = atual === id;
+      return { t, sel, pressed: sel ? 'true' : 'false', estilo: estiloOpt(sel, erro && !atual), pick: () => set(k, sel ? null : id), b1: bar(n >= 1), b2: bar(n >= 2), b3: bar(n >= 3) };
+    });
+    const nomes = { vazio: 'Vazio', moderado: 'Moderado', lotado: 'Lotado', frio: 'Frio', agradavel: 'Agradável', quente: 'Quente', sim: 'Ar funcionando', nao: 'Ar não funciona', semar: 'Sem ar', livre: 'Vaga PCD livre', ocupada: 'Vaga PCD ocupada' };
+    const resumo = [lot, temp, ar, pcd].filter(Boolean).map((x) => ({ t: nomes[x] }));
+    if (prefixo) resumo.push({ t: 'Veículo ' + prefixo });
+
+    const enviar = (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      if (enviando) return;
+      if (!lot) { this.setState({ ...fixa(), erroLot: true, anuncio: 'Escolha a lotação para enviar.' }); return; }
+      this.setState({ ...fixa(), estado: 'enviando', anuncio: 'Enviando relato…' });
+      const falha = (this.props.simularFalha ?? true) && !this._tentou;
+      this._t = setTimeout(() => {
+        if (falha) { this._tentou = true; this.setState({ estado: 'erro', anuncio: 'Não foi possível enviar. Suas respostas foram mantidas.' }); }
+        else { this.setState({ estado: 'ok', anuncio: 'Relato enviado. Obrigado por colaborar!' }); }
+      }, 1400);
+    };
+    const botaoBase = 'height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 16px; font-weight: 500; border: 0; border-radius: 8px; color: #fafafa; background: #1e3a8a; box-shadow: 0 1px 2px rgba(0,0,0,0.05); ';
+    return {
+      alturaPx: estado === 'ok' ? '844px' : '1260px',
+      mostraForm: estado !== 'ok',
+      ok: estado === 'ok',
+      erroRede: estado === 'erro',
+      enviando,
+      enviandoTxt: enviando ? 'true' : 'false',
+      erroLotacao,
+      lotDescr: erroLotacao ? 'lot-erro' : undefined,
+      optLot: opts('lot', lot, [['vazio', 'Vazio', 1], ['moderado', 'Moderado', 2], ['lotado', 'Lotado', 3]], erroLotacao),
+      optTemp: opts('temp', temp, [['frio', 'Frio'], ['agradavel', 'Agradável'], ['quente', 'Quente']]),
+      optAr: opts('ar', ar, [['sim', 'Funcionando'], ['nao', 'Não funcionando'], ['semar', 'Sem ar']]),
+      optPcd: opts('pcd', pcd, [['livre', 'Disponível'], ['ocupada', 'Ocupada']]),
+      prefixo,
+      onPrefixo: (e) => this.setState({ prefixo: e.target.value, mexeu: true }),
+      botaoTexto: enviando ? 'Enviando…' : (estado === 'erro' ? 'Tentar novamente' : 'Enviar relato'),
+      botaoEstilo: botaoBase + (enviando ? 'opacity: 0.6; cursor: progress;' : 'cursor: pointer;'),
+      enviar,
+      resumo,
+      anuncio: s.anuncio || '',
+      outro: () => { this._tentou = false; this.setState({ estado: 'form', lot: null, temp: null, ar: null, pcd: null, prefixo: '', mexeu: true, erroLot: false, anuncio: '' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

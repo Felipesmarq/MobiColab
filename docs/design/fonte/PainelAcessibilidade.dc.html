@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel — Acessibilidade</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#1e3a8a}a:hover{color:#1e40af}
+:focus-visible{outline:2px solid #1e3a8a;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 900px; display: flex; flex-wrap: wrap; background: #fafafa; font-family: 'Geist', system-ui, sans-serif; color: #09090b">
+<div style="flex: 1 1 256px; background: #fafafa">
+<dc-import name="PainelFiltros" pagina="acess" linha="Todas as linhas" hint-size="100%,900px"></dc-import>
+</div>
+<div style="flex: 999 1 560px; min-width: 0; margin: 8px 8px 8px 0; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); display: flex; flex-direction: column">
+<header style="height: 56px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #e4e4e7">
+<button type="button" aria-label="Recolher barra lateral" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 8px; color: #09090b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path></svg></button>
+<span aria-hidden="true" style="width: 1px; height: 16px; background: #e4e4e7"></span>
+<nav aria-label="Trilha" style="display: flex; align-items: center; gap: 6px; font-size: 14px"><span style="color: #71717a">Painel</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg><span aria-current="page" style="font-weight: 500">Acessibilidade</span></nav>
+<span style="margin-left: auto; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 6px; border: 1px solid #e4e4e7; color: #09090b">Dados fictícios</span>
+</header>
+<main style="padding: 24px 24px 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -0.03em">Quando a vaga PCD está ocupada?</h1>
+<p style="margin: 0; font-size: 14px; color: #71717a">Ônibus, BRT e Metrô · Todas as linhas · Últimos 7 dias · 05h–23h</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px"><span style="font-size: 14px; color: #71717a">Relatos sobre a vaga PCD</span></div><span style="font-size: 30px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">1.130</span><span style="font-size: 13px; color: #71717a">23% de todos os relatos</span></div>
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px"><span style="font-size: 14px; color: #71717a">Ocupada nos picos</span></div><span style="font-size: 30px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">66%</span><span style="font-size: 13px; color: #71717a">07h–09h e 17h–19h</span></div>
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px"><span style="font-size: 14px; color: #71717a">Ocupada fora do pico</span></div><span style="font-size: 30px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">28%</span><span style="font-size: 13px; color: #71717a">demais faixas</span></div>
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px"><span style="font-size: 14px; color: #71717a">Modal mais crítico</span></div><span style="font-size: 30px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">BRT</span><span style="font-size: 13px; color: #71717a">52% ocupada no período</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px">
+<section style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 24px 24px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em">Vaga PCD ocupada por faixa horária</h2><span style="font-size: 14px; color: #71717a">% dos relatos sobre a vaga que disseram “Ocupada”</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: #09090b"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #1e3a8a;"></span>50% ou mais</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #3b82f6;"></span>Abaixo de 50%</span></div>
+<figure role="img" aria-label="Barras por faixa horária. 05–07h: 24%; 07–09h: 68%; 09–12h: 31%; 12–14h: 27%; 14–17h: 33%; 17–19h: 64%; 19–21h: 38%; 21–23h: 15%" style="margin: 0; display: flex; flex-direction: column; gap: 8px">
+<div style="height: 260px; display: flex; align-items: flex-end; gap: 10px; border-bottom: 1px solid #e4e4e7">
+<div style="flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px"><span style="font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums">24%</span><span style="width: 100%; max-width: 56px; height: 24%; background: #3b82f6; border-radius: 4px 4px 0 0"></span></div>
+<div style="flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px"><span style="font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums">68%</span><span style="width: 100%; max-width: 56px; height: 68%; background: #1e3a8a; border-radius: 4px 4px 0 0"></span></div>
+<div style="flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px"><span style="font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums">31%</span><span style="width: 100%; max-width: 56px; height: 31%; background: #3b82f6; border-radius: 4px 4px 0 0"></span></div>
+<div style="flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px"><span style="font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums">27%</span><span style="width: 100%; max-width: 56px; height: 27%; background: #3b82f6; border-radius: 4px 4px 0 0"></span></div>
+<div style="flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px"><span style="font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums">33%</span><span style="width: 100%; max-width: 56px; height: 33%; background: #3b82f6; border-radius: 4px 4px 0 0"></span></div>
+<div style="flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px"><span style="font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums">64%</span><span style="width: 100%; max-width: 56px; height: 64%; background: #1e3a8a; border-radius: 4px 4px 0 0"></span></div>
+<div style="flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px"><span style="font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums">38%</span><span style="width: 100%; max-width: 56px; height: 38%; background: #3b82f6; border-radius: 4px 4px 0 0"></span></div>
+<div style="flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px"><span style="font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums">15%</span><span style="width: 100%; max-width: 56px; height: 15%; background: #3b82f6; border-radius: 4px 4px 0 0"></span></div>
+</div>
+<div aria-hidden="true" style="display: flex; gap: 10px"><span style="flex: 1; min-width: 0; text-align: center; font-size: 12px; color: #71717a">05–07h</span><span style="flex: 1; min-width: 0; text-align: center; font-size: 12px; color: #71717a">07–09h</span><span style="flex: 1; min-width: 0; text-align: center; font-size: 12px; color: #71717a">09–12h</span><span style="flex: 1; min-width: 0; text-align: center; font-size: 12px; color: #71717a">12–14h</span><span style="flex: 1; min-width: 0; text-align: center; font-size: 12px; color: #71717a">14–17h</span><span style="flex: 1; min-width: 0; text-align: center; font-size: 12px; color: #71717a">17–19h</span><span style="flex: 1; min-width: 0; text-align: center; font-size: 12px; color: #71717a">19–21h</span><span style="flex: 1; min-width: 0; text-align: center; font-size: 12px; color: #71717a">21–23h</span></div>
+</figure>
+</section>
+<section style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 24px 24px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em">Por modal</h2><span style="font-size: 14px; color: #71717a">% “Ocupada” no período</span></div>
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 500">BRT</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">52%</span></div><div role="progressbar" aria-label="BRT: 52% ocupada" aria-valuenow="52" aria-valuemin="0" aria-valuemax="100" style="height: 8px; border-radius: 999px; background: #f4f4f5; display: flex; overflow: hidden"><span style="width: 52%; background: #1e3a8a; border-radius: 999px"></span></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 500">Ônibus</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">41%</span></div><div role="progressbar" aria-label="Ônibus: 41% ocupada" aria-valuenow="41" aria-valuemin="0" aria-valuemax="100" style="height: 8px; border-radius: 999px; background: #f4f4f5; display: flex; overflow: hidden"><span style="width: 41%; background: #1e3a8a; border-radius: 999px"></span></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 500">Metrô</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">33%</span></div><div role="progressbar" aria-label="Metrô: 33% ocupada" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100" style="height: 8px; border-radius: 999px; background: #f4f4f5; display: flex; overflow: hidden"><span style="width: 33%; background: #1e3a8a; border-radius: 999px"></span></div></div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #71717a">Relatos de vaga PCD são opcionais: leia junto com o total de relatos de cada modal em “Qualidade dos dados”.</p>
+</div>
+</section>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

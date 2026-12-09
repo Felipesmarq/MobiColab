@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel — Climatização</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#1e3a8a}a:hover{color:#1e40af}
+:focus-visible{outline:2px solid #1e3a8a;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 900px; display: flex; flex-wrap: wrap; background: #fafafa; font-family: 'Geist', system-ui, sans-serif; color: #09090b">
+<div style="flex: 1 1 256px; background: #fafafa">
+<dc-import name="PainelFiltros" pagina="clima" linha="Todas as linhas" hint-size="100%,900px"></dc-import>
+</div>
+<div style="flex: 999 1 560px; min-width: 0; margin: 8px 8px 8px 0; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); display: flex; flex-direction: column">
+<header style="height: 56px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #e4e4e7">
+<button type="button" aria-label="Recolher barra lateral" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 8px; color: #09090b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path></svg></button>
+<span aria-hidden="true" style="width: 1px; height: 16px; background: #e4e4e7"></span>
+<nav aria-label="Trilha" style="display: flex; align-items: center; gap: 6px; font-size: 14px"><span style="color: #71717a">Painel</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg><span aria-current="page" style="font-weight: 500">Climatização</span></nav>
+<span style="margin-left: auto; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 6px; border: 1px solid #e4e4e7; color: #09090b">Dados fictícios</span>
+</header>
+<main style="padding: 24px 24px 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -0.03em">Onde o ar falha e quando o calor pesa?</h1>
+<p style="margin: 0; font-size: 14px; color: #71717a">Ônibus, BRT e Metrô · Todas as linhas · Últimos 7 dias · 05h–23h</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px"><span style="font-size: 14px; color: #71717a">Ar não funcionando</span></div><span style="font-size: 30px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">23%</span><span style="font-size: 13px; color: #71717a">dos relatos sobre o ar</span></div>
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px"><span style="font-size: 14px; color: #71717a">Linhas com falha recorrente</span></div><span style="font-size: 30px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">14</span><span style="font-size: 13px; color: #71717a">30% ou mais de relatos de falha</span></div>
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px"><span style="font-size: 14px; color: #71717a">“Quente” com ar falhando</span></div><span style="font-size: 30px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">81%</span><span style="font-size: 13px; color: #71717a">contra 19% com ar funcionando</span></div>
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px"><span style="font-size: 14px; color: #71717a">Horas acima de 31 °C</span></div><span style="font-size: 30px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">22</span><span style="font-size: 13px; color: #71717a">no período filtrado</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px">
+<section style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 24px 24px 8px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em">Ranking de falhas do ar</h2><span style="font-size: 14px; color: #71717a">Linhas com pelo menos 50 relatos sobre o ar</span></div>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 440px; font-size: 14px; font-variant-numeric: tabular-nums">
+<thead><tr><th scope="col" style="width: 50%; text-align: left; padding: 0 12px; height: 40px; font-size: 13px; font-weight: 500; color: #71717a; border-bottom: 1px solid #e4e4e7">Linha</th><th scope="col" style="width: 16%; text-align: right; padding: 0 12px; height: 40px; font-size: 13px; font-weight: 500; color: #71717a; border-bottom: 1px solid #e4e4e7">Relatos</th><th scope="col" style="width: 34%; text-align: left; padding: 0 12px; height: 40px; font-size: 13px; font-weight: 500; color: #71717a; border-bottom: 1px solid #e4e4e7">Não funciona</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align: left; font-weight: 500; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 20px; font-size: 12px; color: #71717a">1º</span>BRT 1 · Norte–Sul</span></th><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">142</td><td style="text-align: left; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7"><span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="flex: 1; height: 8px; border-radius: 999px; background: #f4f4f5; display: flex; overflow: hidden"><span style="width: 96%; background: #c2410c; border-radius: 999px"></span></span><span style="flex: 0 0 36px; text-align: right; font-weight: 500">48%</span></span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 500; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 20px; font-size: 12px; color: #71717a">2º</span>060 · Casa Amarela</span></th><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">118</td><td style="text-align: left; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7"><span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="flex: 1; height: 8px; border-radius: 999px; background: #f4f4f5; display: flex; overflow: hidden"><span style="width: 82%; background: #c2410c; border-radius: 999px"></span></span><span style="flex: 0 0 36px; text-align: right; font-weight: 500">41%</span></span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 500; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 20px; font-size: 12px; color: #71717a">3º</span>120 · Várzea / Caxangá</span></th><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">77</td><td style="text-align: left; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7"><span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="flex: 1; height: 8px; border-radius: 999px; background: #f4f4f5; display: flex; overflow: hidden"><span style="width: 74%; background: #c2410c; border-radius: 999px"></span></span><span style="flex: 0 0 36px; text-align: right; font-weight: 500">37%</span></span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 500; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 20px; font-size: 12px; color: #71717a">4º</span>206 · Jardim São Paulo</span></th><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">64</td><td style="text-align: left; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7"><span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="flex: 1; height: 8px; border-radius: 999px; background: #f4f4f5; display: flex; overflow: hidden"><span style="width: 66%; background: #c2410c; border-radius: 999px"></span></span><span style="flex: 0 0 36px; text-align: right; font-weight: 500">33%</span></span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 500; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 20px; font-size: 12px; color: #71717a">5º</span>071 · Boa Vista / Derby</span></th><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">59</td><td style="text-align: left; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7"><span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="flex: 1; height: 8px; border-radius: 999px; background: #f4f4f5; display: flex; overflow: hidden"><span style="width: 56%; background: #c2410c; border-radius: 999px"></span></span><span style="flex: 0 0 36px; text-align: right; font-weight: 500">28%</span></span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 500; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 20px; font-size: 12px; color: #71717a">6º</span>033 · Boa Viagem</span></th><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">96</td><td style="text-align: left; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7"><span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="flex: 1; height: 8px; border-radius: 999px; background: #f4f4f5; display: flex; overflow: hidden"><span style="width: 44%; background: #c2410c; border-radius: 999px"></span></span><span style="flex: 0 0 36px; text-align: right; font-weight: 500">22%</span></span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 500; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 20px; font-size: 12px; color: #71717a">7º</span>BRT 2 · Leste–Oeste</span></th><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">88</td><td style="text-align: left; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7"><span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="flex: 1; height: 8px; border-radius: 999px; background: #f4f4f5; display: flex; overflow: hidden"><span style="width: 30%; background: #c2410c; border-radius: 999px"></span></span><span style="flex: 0 0 36px; text-align: right; font-weight: 500">15%</span></span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 500; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 20px; font-size: 12px; color: #71717a">8º</span>LC · Metrô Linha Centro</span></th><td style="text-align: right; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7">121</td><td style="text-align: left; padding: 0 12px; height: 48px; border-bottom: 1px solid #e4e4e7"><span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="flex: 1; height: 8px; border-radius: 999px; background: #f4f4f5; display: flex; overflow: hidden"><span style="width: 18%; background: #c2410c; border-radius: 999px"></span></span><span style="flex: 0 0 36px; text-align: right; font-weight: 500">9%</span></span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 24px 24px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em">Calor relatado × temperatura externa</h2><span style="font-size: 14px; color: #71717a">Cada ponto é uma hora · fonte da temperatura: [DEFINIR]</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: #09090b"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #2563eb; border-radius: 999px;"></span>Ar funcionando</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #c2410c;"></span>Ar não funcionando</span></div>
+<figure role="img" aria-label="Dispersão: quanto mais quente lá fora, mais relatos de calor; com o ar falhando, os relatos de calor ficam muito mais altos em qualquer temperatura." style="margin: 0; display: flex; gap: 8px">
+<div aria-hidden="true" style="flex: 0 0 auto; display: flex; flex-direction: column; justify-content: space-between; height: 280px; font-size: 12px; color: #71717a; text-align: right"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="position: relative; height: 280px; border-bottom: 1px solid #e4e4e7">
+<span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; border-top: 1px solid #f4f4f5"></span>
+<span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 25%; border-top: 1px solid #f4f4f5"></span>
+<span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid #f4f4f5"></span>
+<span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 75%; border-top: 1px solid #f4f4f5"></span>
+<sc-for list="{{ pontos }}" as="p" hint-placeholder-count="36"><span style="{{ p.estilo }}"></span></sc-for>
+</div>
+<div aria-hidden="true" style="display: flex; justify-content: space-between; font-size: 12px; color: #71717a"><span>24 °C</span><span>26</span><span>28</span><span>30</span><span>32</span><span>34 °C</span></div>
+<span style="text-align: center; font-size: 12px; color: #71717a">Temperatura externa · eixo vertical: % dos relatos que disseram “Quente”</span>
+</div>
+</figure>
+</section>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const pontos = [];
+    for (let i = 0; i < 36; i++) {
+      const falha = i % 3 === 0;
+      const t = 24 + ((i * 7) % 37) / 3.7;
+      const ruido = ((i * 13) % 11) - 5;
+      const y = Math.max(3, Math.min(97, falha ? 48 + (t - 24) * 4.2 + ruido : 4 + (t - 24) * 3.2 + ruido));
+      const x = ((t - 24) / 10) * 100;
+      pontos.push({ estilo: 'position: absolute; left: calc(' + x.toFixed(1) + '% - 5px); bottom: calc(' + y.toFixed(1) + '% - 5px); width: 10px; height: 10px; ' + (falha ? 'background: #c2410c; border-radius: 2px;' : 'background: #2563eb; border-radius: 999px;') });
+    }
+    return { pontos };
+  }
+}
+</script>
+</body>
+</html>
