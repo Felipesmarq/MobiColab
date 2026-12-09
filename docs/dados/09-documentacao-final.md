@@ -10,7 +10,7 @@ O MobiColab deixa passageiros do transporte público do Recife relatarem, em pou
 
 | # | Entregável | Requisito | Onde está | Situação |
 | --- | --- | --- | --- | --- |
-| 1 | Plano de Análise de Dados | RD01 | [`01-plano-analise.md`](01-plano-analise.md) | Escrito; revisão final da equipe pendente (#58) |
+| 1 | Plano de Análise de Dados | RD01 | [`01-plano-analise.md`](01-plano-analise.md) | Revisado com as fontes validadas e os resultados da EDA (#58) |
 | 2 | Plano de Preparação de Dados | RD02, RD03 | [`02-plano-preparacao.md`](02-plano-preparacao.md) + [`dados/pipeline/`](../../dados/pipeline/) | Pronto |
 | 3 | Análise Exploratória (EDA) | RD04 | [`dados/notebooks/03-eda.ipynb`](../../dados/notebooks/03-eda.ipynb) | Pronto |
 | 4 | Dashboard, versão inicial | RD05 | [`dados/dashboard/`](../../dados/dashboard/) | Pronto |
