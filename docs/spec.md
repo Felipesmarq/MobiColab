@@ -219,6 +219,8 @@ Cada entregável de CC vira um requisito com artefato no repositório e critéri
 
 *Planeja a versão final: estrutura, páginas e ferramenta.*
 
+A [proposta de integração e publicação](dados/05-proposta-publicacao.md) reúne os wireframes, a arquitetura e a hospedagem proposta no [ADR 0032](decisoes/0032-hospedagem-do-site-e-do-painel.md).
+
 **Ferramenta: Streamlit acoplado ao Django.** O Streamlit roda como serviço no mesmo Docker Compose, lê só o schema ouro, e o item "Painel" do menu do site leva a ele. Motivos: filtros e gráficos interativos saem com bem menos código do que em templates Django, a linguagem é a mesma e a disciplina lista o Streamlit. Como o dashboard mostra só agregados, sem dado de usuário, ele pode ser público e não precisa compartilhar o login do Django. Plano B, se a integração atrapalhar: os mesmos gráficos em Plotly dentro de templates Django.
 
 | Página | Pergunta que responde | Visualização principal |

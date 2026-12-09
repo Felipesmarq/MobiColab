@@ -14,7 +14,7 @@ O MobiColab deixa passageiros do transporte público do Recife relatarem, em pou
 | 2 | Plano de Preparação de Dados | RD02, RD03 | [`02-plano-preparacao.md`](02-plano-preparacao.md) + [`dados/pipeline/`](../../dados/pipeline/) | Pronto |
 | 3 | Análise Exploratória (EDA) | RD04 | [`dados/notebooks/03-eda.ipynb`](../../dados/notebooks/03-eda.ipynb) | Pronto |
 | 4 | Dashboard, versão inicial | RD05 | [`dados/dashboard/`](../../dados/dashboard/) | Pronto |
-| 5 | Proposta de Integração e Publicação | RD06 | `05-proposta-publicacao.md` | Pendente (#59) |
+| 5 | Proposta de Integração e Publicação | RD06 | [`05-proposta-publicacao.md`](05-proposta-publicacao.md) | Proposta registrada; publicação pendente (#64) |
 | 6 | Dashboard consolidado | RD07 | [`dados/dashboard/`](../../dados/dashboard/) + [`06-decisoes-visuais.md`](06-decisoes-visuais.md) | Pronto no código; publicação (#64) e revisão do Design pendentes |
 | 7 | Versão quase final (validação) | RD08 | `07-validacao.md` | Pendente (#70) |
 | 8 | Storytelling e pitch | RD09 | `08-storytelling/` | Pendente (#72, #73) |
