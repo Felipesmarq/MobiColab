@@ -19,7 +19,7 @@ O MobiColab deixa passageiros do transporte público do Recife relatarem, em pou
 | 7 | Teste com o público-alvo e ajustes | RD08 | [Escopo da validação](#7-validação-com-usuários) | Fora do escopo desta entrega (#70, #71) |
 | 8 | Storytelling e pitch | RD09 | [Roteiro e gráficos](08-storytelling/README.md) · [Pitch](https://github.com/Felipesmarq/MobiColab/issues/73) | Issues #72 e #73 encerradas |
 | 9 | Documentação final | RD10 | este documento + [`docs/decisoes/`](../decisoes/README.md) | Este documento |
-| Bônus | Modelagem preditiva | RD11 | `dados/notebooks/10-modelagem.ipynb` | Pendente (#76) |
+| Bônus | Modelagem preditiva | RD11 | [Notebook de previsão de lotação](../../dados/notebooks/10-modelagem.ipynb) | Experimento com dados simulados (#76) |
 
 ## 2. Dados
 
@@ -70,6 +70,8 @@ Na execução registrada na EDA, 23.696 relatos válidos entram na ouro. Ficam d
 Para ver os gráficos interativos, rode `docker compose up --build` e abra <http://localhost:8501>.
 
 **Do storytelling:** [lotação no pico](08-storytelling/01-lotacao-no-pico.png), [calor sem ar-condicionado](08-storytelling/02-calor-sem-ar.png) e [vaga PCD por nível de lotação](08-storytelling/03-vaga-pcd-e-lotacao.png).
+
+**Da modelagem:** matrizes de confusão e curvas ROC e precisão–recall para o baseline e a regressão logística. No teste temporal com 4.906 relatos simulados, a regressão atingiu F1 de 0,682 e ROC AUC de 0,721. [Notebook de modelagem, seção 3](../../dados/notebooks/10-modelagem.ipynb)
 
 ## 4. Principais insights
 
