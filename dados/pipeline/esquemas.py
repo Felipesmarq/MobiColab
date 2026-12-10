@@ -403,7 +403,7 @@ OURO_TAXAS_POR_LINHA = Tabela(
 OURO_QUALIDADE_DIARIA = Tabela(
     "ouro",
     "qualidade_diaria",
-    "Indicadores diários de qualidade e volume (página 'Qualidade dos dados' do painel).",
+    "Indicadores diários de qualidade, volume e cobertura usados na EDA.",
     (
         _c("data", "data", "Dia (America/Recife)"),
         _c("origem", "texto", "mock ou real"),
@@ -426,4 +426,32 @@ OURO_QUALIDADE_DIARIA = Tabela(
     chave=("data", "origem"),
 )
 
-TABELAS_OURO = (OURO_RELATOS_POR_HORA, OURO_TAXAS_POR_LINHA, OURO_QUALIDADE_DIARIA)
+SITUACOES_QUALIDADE = ("n_validos", "n_substituidos", "n_removidos", "n_fora_do_dominio")
+
+OURO_QUALIDADE_POR_FAIXA = Tabela(
+    "ouro",
+    "qualidade_por_faixa",
+    "Volume e qualidade nos recortes do painel. As situações dos relatos são exclusivas.",
+    (
+        _c("data", "data", "Dia (America/Recife)"),
+        _c("linha_codigo", "texto", "Código da linha"),
+        _c("modal", "texto", "onibus, brt ou metro"),
+        _c("faixa_horaria", "texto", "Faixa horária do relato"),
+        _c("origem", "texto", "mock ou real"),
+        _c("n_relatos_total", "inteiro", "Todos os relatos recebidos no recorte"),
+        _c("n_validos", "inteiro", "Relatos que entram na análise"),
+        _c("n_substituidos", "inteiro", "Substituídos e não removidos"),
+        _c("n_removidos", "inteiro", "Removidos pela moderação, inclusive se substituídos"),
+        _c("n_fora_do_dominio", "inteiro", "Fora da RN01, sem remoção ou substituição"),
+        _c("n_confirmacoes", "inteiro", "Confirmações recebidas pelos relatos válidos"),
+        _c("n_contestacoes", "inteiro", "Contestações recebidas pelos relatos válidos"),
+    ),
+    chave=("data", "linha_codigo", "modal", "faixa_horaria", "origem"),
+)
+
+TABELAS_OURO = (
+    OURO_RELATOS_POR_HORA,
+    OURO_TAXAS_POR_LINHA,
+    OURO_QUALIDADE_DIARIA,
+    OURO_QUALIDADE_POR_FAIXA,
+)

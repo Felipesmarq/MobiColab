@@ -1,6 +1,6 @@
 # RD10 — Documentação final da trilha de dados
 
-> **Status: versão de 08/12/2026.** A seção 7 (validação com usuários) é preenchida depois do teste de uso (#70), e os links públicos entram com a publicação (#64). Requisito e critérios de aceite: RD10 em [`docs/spec.md`](../spec.md).
+> **Status: versão de 09/12/2026.** A seção 7 (validação com usuários) é preenchida depois do teste de uso (#70). A entrega usa execução local. Requisito e critérios de aceite: RD10 em [`docs/spec.md`](../spec.md).
 
 O MobiColab deixa passageiros do transporte público do Recife relatarem, em poucos toques, a lotação, o conforto térmico, o ar-condicionado e a vaga PCD do veículo em que estão. Outros passageiros consultam esses relatos antes de embarcar. A trilha de dados transforma os relatos em padrões que a Prefeitura pode usar.
 
@@ -10,12 +10,12 @@ O MobiColab deixa passageiros do transporte público do Recife relatarem, em pou
 
 | # | Entregável | Requisito | Onde está | Situação |
 | --- | --- | --- | --- | --- |
-| 1 | Plano de Análise de Dados | RD01 | [`01-plano-analise.md`](01-plano-analise.md) | Escrito; revisão final da equipe pendente (#58) |
+| 1 | Plano de Análise de Dados | RD01 | [`01-plano-analise.md`](01-plano-analise.md) | Revisado com as fontes validadas e os resultados da EDA (#58) |
 | 2 | Plano de Preparação de Dados | RD02, RD03 | [`02-plano-preparacao.md`](02-plano-preparacao.md) + [`dados/pipeline/`](../../dados/pipeline/) | Pronto |
 | 3 | Análise Exploratória (EDA) | RD04 | [`dados/notebooks/03-eda.ipynb`](../../dados/notebooks/03-eda.ipynb) | Pronto |
 | 4 | Dashboard, versão inicial | RD05 | [`dados/dashboard/`](../../dados/dashboard/) | Pronto |
-| 5 | Proposta de Integração e Publicação | RD06 | `05-proposta-publicacao.md` | Pendente (#59) |
-| 6 | Dashboard consolidado | RD07 | [`dados/dashboard/`](../../dados/dashboard/) + [`06-decisoes-visuais.md`](06-decisoes-visuais.md) | Pronto no código; publicação (#64) e revisão do Design pendentes |
+| 5 | Proposta de Integração e Publicação | RD06 | [`05-proposta-publicacao.md`](05-proposta-publicacao.md) | Proposta registrada. Publicação fora do escopo desta entrega (#64) |
+| 6 | Dashboard consolidado | RD07 | [`dados/dashboard/`](../../dados/dashboard/) + [`06-decisoes-visuais.md`](06-decisoes-visuais.md) | Consolidado em execução local (#65) |
 | 7 | Versão quase final (validação) | RD08 | `07-validacao.md` | Pendente (#70) |
 | 8 | Storytelling e pitch | RD09 | `08-storytelling/` | Pendente (#72, #73) |
 | 9 | Documentação final | RD10 | este documento + [`docs/decisoes/`](../decisoes/README.md) | Este documento |
@@ -60,7 +60,7 @@ Na análise, 23.696 relatos válidos entram na ouro. Ficam de fora 660 removidos
 | Climatização | ![Painel, aba Climatização](imagens/painel-climatizacao.jpg) |
 | Qualidade dos dados | ![Painel, aba Qualidade dos dados](imagens/painel-qualidade.jpg) |
 
-O painel também tem as abas Visão geral, Lotação e Acessibilidade. Ele roda com `docker compose up --build` em <http://localhost:8501>, e o link público entra com a publicação (#64).
+O painel também tem as abas Visão geral, Lotação e Acessibilidade. Ele roda com `docker compose up --build` em <http://localhost:8501>.
 
 ## 4. Principais insights
 

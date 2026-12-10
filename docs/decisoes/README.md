@@ -35,6 +35,7 @@ Cada arquivo registra uma decisão: contexto, decisão, alternativas e consequê
 | 0029 | [GTFS oficial do Grande Recife como fonte de linhas e paradas](0029-gtfs-oficial-do-grande-recife.md) | aceita |
 | 0030 | [Cache do status com o cache do Django, sem Redis no MVP](0030-cache-do-status-sem-redis.md) | aceita |
 | 0031 | [Basecoat (shadcn/ui em HTML) copiado para o repositório, sem npm](0031-basecoat-shadcn-sem-npm.md) | aceita |
+| 0032 | [Hospedagem do site e do painel](0032-hospedagem-do-site-e-do-painel.md) | proposta |
 
 ## Modelo
 

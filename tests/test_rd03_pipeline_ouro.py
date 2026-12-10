@@ -14,13 +14,14 @@ from dados.mock.gerador import gerar
 from dados.pipeline import banco, bronze, ouro, prata
 from dados.pipeline.esquemas import (
     OURO_QUALIDADE_DIARIA,
+    OURO_QUALIDADE_POR_FAIXA,
     OURO_RELATOS_POR_HORA,
     OURO_TAXAS_POR_LINHA,
     PRATA_RELATOS,
     TABELAS_OURO,
 )
 from relatos.models import ArCondicionado, ConfortoTermico, Lotacao, Relato, VagaPcd
-from transporte.models import Linha, Sentido
+from transporte.models import Linha, LinhaParada, Sentido
 
 pytestmark = pytest.mark.django_db
 
@@ -177,6 +178,31 @@ def test_qualidade_diaria(linhas, externos):
     assert dia["n_linhas_com_relato"] == 1
 
 
+def test_qualidade_por_faixa_classifica_relato_removido_e_substituido_uma_vez(linhas, externos):
+    antigo = _relato(1, removido_em=NOVE_E_MEIA + timedelta(minutes=5))
+    novo = _relato(1, criado_em=NOVE_E_MEIA + timedelta(minutes=3))
+    antigo.substituido_por = novo
+    antigo.save(update_fields=["substituido_por"])
+    _relato(2, criado_em=NOVE_E_MEIA + timedelta(hours=3))
+    _pipeline(externos)
+
+    q = banco.ler(OURO_QUALIDADE_POR_FAIXA).set_index("faixa_horaria")
+    pico = q.loc["pico_manha"]
+    assert (pico["linha_codigo"], pico["modal"], pico["origem"]) == ("061", "onibus", "real")
+    assert (pico["n_relatos_total"], pico["n_validos"]) == (2, 1)
+    assert (pico["n_removidos"], pico["n_substituidos"]) == (1, 0)
+    assert q.loc["entre_picos", "n_relatos_total"] == 1
+
+
+def test_pipeline_com_itinerarios_em_um_so_sentido(linhas, externos):
+    LinhaParada.objects.filter(sentido=Sentido.VOLTA).delete()
+    _relato(sentido=Sentido.VOLTA)
+    _pipeline(externos)
+
+    relato = banco.ler(OURO_RELATOS_POR_HORA).iloc[0]
+    assert not relato["passa_por_terminal"]
+
+
 def test_taxa_com_denominador_zero_fica_vazia():
     resultado = ouro.taxa(pd.Series([0, 1]), pd.Series([0, 2]))
     assert pd.isna(resultado.iloc[0])
@@ -193,7 +219,12 @@ def test_comando_pipeline_gera_a_ouro(mock, externos, monkeypatch, capsys):
 
 def test_ouro_vazia_quando_nao_ha_relatos(linhas, externos):
     resumo = _pipeline(externos)
-    assert resumo == {"relatos_por_hora": 0, "taxas_por_linha": 0, "qualidade_diaria": 0}
+    assert resumo == {
+        "relatos_por_hora": 0,
+        "taxas_por_linha": 0,
+        "qualidade_diaria": 0,
+        "qualidade_por_faixa": 0,
+    }
 
 
 def test_conforto_quente_usa_o_valor_da_rn01():

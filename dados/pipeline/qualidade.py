@@ -23,11 +23,13 @@ from . import banco
 from .esquemas import (
     BRONZE_RELATOS,
     OURO_QUALIDADE_DIARIA,
+    OURO_QUALIDADE_POR_FAIXA,
     OURO_RELATOS_POR_HORA,
     OURO_TAXAS_POR_LINHA,
     PRATA_CONFIRMACOES,
     PRATA_RELATOS,
     PRATA_RELATOS_HISTORICO,
+    SITUACOES_QUALIDADE,
     TABELAS_OURO,
 )
 from .prata import FAIXAS_HORARIAS, NAO_INFORMADO, atuais
@@ -81,12 +83,14 @@ def verificar():
     por_hora = banco.ler(OURO_RELATOS_POR_HORA)
     taxas = banco.ler(OURO_TAXAS_POR_LINHA)
     qualidade = banco.ler(OURO_QUALIDADE_DIARIA)
+    qualidade_por_faixa = banco.ler(OURO_QUALIDADE_POR_FAIXA)
 
     falhas = []
     falhas += _contagens(bronze, historico, relatos, confirmacoes, por_hora, taxas, qualidade)
-    falhas += _nulos(relatos, por_hora)
+    falhas += _qualidade_por_faixa(qualidade_por_faixa, historico, por_hora)
+    falhas += _nulos(relatos, por_hora, qualidade_por_faixa)
     falhas += _dominios(relatos, taxas, por_hora)
-    falhas += _unicidade(relatos, por_hora, taxas, qualidade)
+    falhas += _unicidade(relatos, por_hora, taxas, qualidade, qualidade_por_faixa)
     falhas += _privacidade()
     return falhas
 
@@ -137,11 +141,40 @@ def _contagens(bronze, historico, relatos, confirmacoes, por_hora, taxas, qualid
     ]
 
 
-def _nulos(relatos, por_hora):
+def _qualidade_por_faixa(qualidade, historico, por_hora):
+    total_situacoes = qualidade[list(SITUACOES_QUALIDADE)].sum(axis=1)
+    inconsistentes = (total_situacoes != qualidade["n_relatos_total"]).sum()
+    falhas = [
+        *_igual(
+            "contagem",
+            "histórico → qualidade por faixa",
+            len(historico),
+            qualidade["n_relatos_total"].sum(),
+        ),
+        *_igual(
+            "contagem",
+            "relatos válidos → qualidade por faixa",
+            por_hora["n_relatos"].sum(),
+            qualidade["n_validos"].sum(),
+        ),
+        *_igual("contagem", "soma das situações por faixa", 0, inconsistentes),
+    ]
+    for coluna in ("n_confirmacoes", "n_contestacoes"):
+        falhas += _igual(
+            "contagem",
+            f"{coluna} por hora → qualidade por faixa",
+            por_hora[coluna].sum(),
+            qualidade[coluna].sum(),
+        )
+    return falhas
+
+
+def _nulos(relatos, por_hora, qualidade_por_faixa):
     falhas = []
     for tabela, df, colunas in (
         (PRATA_RELATOS, relatos, OBRIGATORIAS_PRATA),
         (OURO_RELATOS_POR_HORA, por_hora, OURO_RELATOS_POR_HORA.chave),
+        (OURO_QUALIDADE_POR_FAIXA, qualidade_por_faixa, OURO_QUALIDADE_POR_FAIXA.chave),
     ):
         for coluna in colunas:
             serie = df[coluna]
@@ -172,13 +205,14 @@ def _dominios(relatos, taxas, por_hora):
     return falhas
 
 
-def _unicidade(relatos, por_hora, taxas, qualidade):
+def _unicidade(relatos, por_hora, taxas, qualidade, qualidade_por_faixa):
     falhas = []
     for tabela, df in (
         (PRATA_RELATOS, relatos),
         (OURO_RELATOS_POR_HORA, por_hora),
         (OURO_TAXAS_POR_LINHA, taxas),
         (OURO_QUALIDADE_DIARIA, qualidade),
+        (OURO_QUALIDADE_POR_FAIXA, qualidade_por_faixa),
     ):
         repetidas = df.duplicated(list(tabela.chave)).sum()
         if repetidas:

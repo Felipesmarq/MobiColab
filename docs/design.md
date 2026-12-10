@@ -29,22 +29,22 @@ Os tokens viram variáveis CSS no tema (`:root`) e seguem os nomes do shadcn, pa
 
 ### 3.1 Cores
 
+As três amostras da primeira página do material de Design foram convertidas para sRGB. O verde `#1d6434` identifica ações, o bege `#e6d6be` destaca seleções e o marrom `#44371a` é usado no texto principal. Fundos claros e bordas quentes derivam dessa paleta.
+
 | Token | Valor | Uso | Contraste em branco |
 | --- | --- | --- | --- |
-| `--primary` | `#1e3a8a` (blue-900) | Botão principal, links, seleção, destaque nos gráficos | 10,4:1 |
-| `--primary-foreground` | `#fafafa` | Texto sobre o primary | — |
-| `--foreground` | `#09090b` | Texto principal | 19,8:1 |
-| `--muted-foreground` | `#71717a` | Texto de apoio, legendas, bordas de campo | 4,8:1 |
-| `--muted` / `--secondary` | `#f4f4f5` | Fundo de abas, badge secundário, skeleton | — |
-| `--border` | `#e4e4e7` | Borda de cards e separadores (decorativa) | — |
-| `--background` | `#fafafa` (página) e `#ffffff` (cards) | Fundos | — |
-| `--destructive` | `#b91c1c` (red-700) | Erros e ação destrutiva | 6,5:1 |
-| `--problema` | `#c2410c` (orange-700) | Valor ruim no status ("Lotado", "Não funcionando") e falha nos gráficos | 5,2:1 |
-| `--atencao` | `#a16207` (yellow-700) | Valor intermediário ("Moderado") | 4,9:1 |
-| `--ring` | `#1e3a8a` | Contorno de foco | 10,4:1 |
-| `--chart-1…4` | `#1e3a8a`, `#2563eb`, `#3b82f6`, `#bfdbfe` | Escala sequencial dos gráficos | — |
-
-`#71717a` sobre `#f4f4f5` fica abaixo de 4,5:1: texto de apoio vai sobre fundo branco. Barras de gráfico usam no mínimo `#3b82f6` (3,7:1); `#bfdbfe` só aparece com rótulo escrito dentro.
+| `--primary` / `--ring` | `#1d6434` | Ações principais, links e foco | 7,2:1 |
+| `--primary-foreground` | `#ffffff` | Texto sobre o verde | — |
+| `--foreground` | `#44371a` | Texto principal | 11,6:1 |
+| `--muted-foreground` | `#665944` | Texto de apoio e legendas | 6,8:1 |
+| `--input` | `#77684d` | Borda de campos | 5,4:1 |
+| `--muted` / `--secondary` | `#f4ede1` | Fundo de abas, badges e carregamento | — |
+| `--accent` | `#e6d6be` | Seleção e passagem do ponteiro | — |
+| `--border` | `#ded0b8` | Borda decorativa de cards e separadores | — |
+| `--background` / `--card` | `#fbf8f2` e `#ffffff` | Fundo da página e dos cards | — |
+| `--destructive` | `#b91c1c` | Erros e ações destrutivas | 6,5:1 |
+| `--problema` | `#c2410c` | Estado crítico, como “Lotado” | 5,2:1 |
+| `--atencao` | `#a16207` | Estado intermediário, como “Moderado” | 4,9:1 |
 
 ### 3.2 Tipografia
 
@@ -72,10 +72,10 @@ Estes desvios são intencionais. Não "corrija" para o padrão do shadcn sem rev
 | Padrão do shadcn | No MobiColab | Motivo |
 | --- | --- | --- |
 | Botão com 36 px de altura | 44 px (secundários) a 52 px (ação principal) | Alvo de toque mínimo de 44 px (RNF01) |
-| Borda de campo `#e4e4e7` | `#71717a` | Contraste de 3:1 para limites de componente (WCAG 1.4.11) |
+| Borda de campo padrão | `#77684d` | Contraste de 3:1 para limites de componente (WCAG 1.4.11) |
 | Anel de foco semitransparente | Contorno sólido de 2 px em `--ring`, deslocado 2 px | Foco visível com contraste suficiente |
 | Destructive `#dc2626` | `#b91c1c` | Mantém o vermelho que o site já usava, com mais contraste |
-| Header escuro ou com logo grande | Header branco com borda, logo azul | Padrão shadcn, mantendo a identidade pelo azul |
+| Header escuro ou com logo grande | Header branco com borda e ícone verde | O ícone existente acompanha a paleta |
 
 ## 5. Componentes
 
@@ -139,11 +139,11 @@ Escreva em português simples, na segunda pessoa, sem jargão técnico.
 ## 9. Painel de dados
 
 - O [RD07 — decisões visuais](dados/06-decisoes-visuais.md) define o **conteúdo** de cada gráfico (tipo, escala, intervalos, regras de taxa). Este documento define só o **visual**: tema, cards, tipografia e filtros.
-- Tema em `.streamlit/config.toml`: `primaryColor = "#1e3a8a"`, fundo branco, texto `#09090b`.
+- Tema em `.streamlit/config.toml`: `primaryColor = "#1d6434"`, fundo `#fbf8f2` e texto `#44371a`.
 - Barra lateral: marca, filtros compartilhados (modal, linha, período, faixa horária) e o aviso de que só há agregados. As abas (`st.tabs`) continuam, com a pergunta como título.
 - Indicadores em `st.metric`; uma legenda de leitura abaixo de cada gráfico; aviso de DADOS MOCKADOS no topo enquanto os dados forem mockados.
 - No celular: barra lateral recolhida, indicadores em 2 colunas, tabelas viram lista.
-- **Decisão em aberto:** a escala do mapa de calor de lotação é vermelha no RD07 e azul no canvas. O Design decide e registra aqui.
+- A escala do mapa de calor de lotação vai do bege ao marrom. As células mais escuras indicam maior proporção de lotação.
 
 ## 10. Mapa das telas
 

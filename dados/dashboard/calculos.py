@@ -1,6 +1,7 @@
 """Cálculos do painel (RD05), separados da tela para serem testados sem o Streamlit.
 
-Tudo parte de `ouro.relatos_por_hora` (dia × hora × linha × sentido × origem).
+As análises leem `ouro.relatos_por_hora`. A aba Qualidade lê também
+`ouro.qualidade_por_faixa`, que inclui relatos excluídos das análises.
 Toda taxa é soma de numeradores dividida por soma de denominadores: média de
 taxas daria o mesmo peso a uma hora com 2 relatos e a uma com 90.
 """
@@ -32,7 +33,7 @@ MINIMO_CONFORTO = 10  # relatos de conforto na hora para virar ponto na dispers�
 MINIMO_CELULA = 5  # relatos mínimos pra célula do mapa de calor não ficar em branco (RF06, H1)
 
 
-def filtrar(df, modais=None, linhas=None, periodo=None, faixas=None):
+def filtrar(df, modais=None, linhas=None, periodo=None, faixas=None, origem=None):
     """Aplica os filtros do painel; lista vazia ou None = sem filtro naquela dimensão."""
     mascara = pd.Series(True, index=df.index)
     if modais:
@@ -44,6 +45,8 @@ def filtrar(df, modais=None, linhas=None, periodo=None, faixas=None):
         mascara &= (df["data"] >= inicio) & (df["data"] <= fim)
     if faixas:
         mascara &= df["faixa_horaria"].isin(faixas)
+    if origem:
+        mascara &= df["origem"].eq(origem)
     return df[mascara]
 
 
@@ -267,7 +270,7 @@ def modal_mais_critico(df):
 
 
 def qualidade_no_periodo(qualidade, periodo=None):
-    """Resumo da página de qualidade a partir de `ouro.qualidade_diaria` (só o período filtra)."""
+    """Soma os indicadores do recorte para a aba Qualidade dos dados."""
     if periodo:
         inicio, fim = periodo
         qualidade = qualidade[(qualidade["data"] >= inicio) & (qualidade["data"] <= fim)]

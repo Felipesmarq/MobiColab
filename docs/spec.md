@@ -219,6 +219,8 @@ Cada entregável de CC vira um requisito com artefato no repositório e critéri
 
 *Planeja a versão final: estrutura, páginas e ferramenta.*
 
+A [proposta de integração e publicação](dados/05-proposta-publicacao.md) reúne os wireframes, a arquitetura e a hospedagem proposta no [ADR 0032](decisoes/0032-hospedagem-do-site-e-do-painel.md).
+
 **Ferramenta: Streamlit acoplado ao Django.** O Streamlit roda como serviço no mesmo Docker Compose, lê só o schema ouro, e o item "Painel" do menu do site leva a ele. Motivos: filtros e gráficos interativos saem com bem menos código do que em templates Django, a linguagem é a mesma e a disciplina lista o Streamlit. Como o dashboard mostra só agregados, sem dado de usuário, ele pode ser público e não precisa compartilhar o login do Django. Plano B, se a integração atrapalhar: os mesmos gráficos em Plotly dentro de templates Django.
 
 | Página | Pergunta que responde | Visualização principal |
@@ -233,9 +235,9 @@ Cada entregável de CC vira um requisito com artefato no repositório e critéri
 
 ### RD07 — Dashboard consolidado
 
-*Versão integrada e publicada, funcionando de ponta a ponta.*
+*Versão integrada, validada de ponta a ponta em execução local.*
 
-- Dado o link público, quando aberto, então os dados da camada ouro (mock no MVP) carregam e todos os filtros funcionam.
+- Dado o painel em execução local, quando aberto, então os dados da camada ouro carregam e todos os filtros funcionam. A publicação pública (#64) está fora do escopo desta entrega.
 - Dado o pipeline (RD03) executado, então o dashboard reflete os novos dados sem mudança de código.
 - Dado o documento de decisões visuais, então cada gráfico tem: pergunta, tipo escolhido, motivo, uso de cor — e os insights obtidos até aqui.
 
@@ -313,7 +315,7 @@ onde t = minutos desde o relato (ou desde a última confirmação), c = confirma
 | RNF01 | Mobile-first: usável com uma mão em tela de 360 px | Revisão de design + teste manual em celular |
 | RNF02 | Envio de relato responde em < 1 s (p95) com rede 4G | Teste de carga com Locust |
 | RNF03 | Com conexão instável, o envio falha com mensagem clara e o formulário mantém o que foi preenchido | Teste com rede lenta e offline no DevTools |
-| RNF04 | Acessibilidade WCAG 2.1 AA — o público inclui PCDs | Lighthouse + leitor de tela |
+| RNF04 | Acessibilidade WCAG 2.1 AA — o público inclui PCDs | [Lighthouse + leitor de tela](acessibilidade.md) |
 | RNF05 | LGPD: nenhuma localização contínua é guardada; relato guarda só linha, sentido e hora | Revisão do modelo de dados |
 | RNF08 | Novos modais entram sem mudar o modelo de dados: um valor em `Modal` e um mapeamento GTFS | Procedimento descrito em `docs/decisoes/` |
 | RNF06 | Cobertura de testes ≥ 80% em `src/relatos/regras.py` | `coverage` no CI |

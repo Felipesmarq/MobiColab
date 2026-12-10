@@ -27,31 +27,36 @@
 :root {
   --radius: 0.5rem;
 
-  --background: #fafafa;
-  --foreground: #09090b;
-  --card: #ffffff;
-  --card-foreground: #09090b;
-  --popover: #ffffff;
-  --popover-foreground: #09090b;
+  /* Cores da primeira página do material de Design, convertidas para sRGB. */
+  --marca-verde: #1d6434;
+  --marca-bege: #e6d6be;
+  --marca-marrom: #44371a;
 
-  --primary: #1e3a8a;
-  --primary-foreground: #fafafa;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --accent: #f4f4f5;
-  --accent-foreground: #18181b;
+  --background: #fbf8f2;
+  --foreground: var(--marca-marrom);
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+
+  --primary: var(--marca-verde);
+  --primary-foreground: #ffffff;
+  --secondary: #f4ede1;
+  --secondary-foreground: var(--foreground);
+  --muted: #f4ede1;
+  --muted-foreground: #665944;
+  --accent: var(--marca-bege);
+  --accent-foreground: var(--foreground);
 
   --destructive: #b91c1c;
-  --border: #e4e4e7;
-  --input: #71717a;
-  --ring: #1e3a8a;
+  --border: #ded0b8;
+  --input: #77684d;
+  --ring: var(--primary);
 
-  --chart-1: #1e3a8a;
-  --chart-2: #2563eb;
-  --chart-3: #3b82f6;
-  --chart-4: #bfdbfe;
+  --chart-1: var(--marca-verde);
+  --chart-2: var(--marca-marrom);
+  --chart-3: #8a7350;
+  --chart-4: var(--marca-bege);
 
   /* Fora do conjunto do shadcn: níveis da escala de status (docs/design.md §6). */
   --problema: #c2410c;
