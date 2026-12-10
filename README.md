@@ -5,6 +5,7 @@ Passageiros do transporte público do Recife reportam, em poucos toques, a lota�
 - **Spec (fonte da verdade):** [`docs/spec.md`](docs/spec.md)
 - **Decisões e seus porquês:** [`docs/decisoes/`](docs/decisoes/README.md)
 - **Trilha de dados:** [`docs/dados/`](docs/dados/)
+- **Documentação final de AVD** — [fontes, visualizações, hipóteses e decisões](docs/dados/09-documentacao-final.md)
 - **Plano de publicação:** [proposta de integração do site com o painel](docs/dados/05-proposta-publicacao.md)
 
 ## Onde fica cada coisa
